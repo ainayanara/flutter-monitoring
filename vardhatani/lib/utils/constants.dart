@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 
 class AppConstants {
   // ── Base URL ─────────────────────────────────────────────────────────────────
-  static const String baseUrl = 'http://10.0.2.2:8000/api';
-  // static const String baseUrl = 'http://192.168.1.xxx:8000/api'; // ← HP fisik
+  static const String baseUrl = 'https://vardhatani.my.id/api';
+  // static const String baseUrl = 'http://192.168.207.140:8000/api'; // ← HP fisik
 
   // ── Lokasi Lahan Pelatihan (untuk fitur cuaca) ─────────────────────────────
   // GANTI dengan koordinat lokasi lahan pelatihan kamu yang sebenarnya.
   // Cara cepat ambil koordinat: buka Google Maps, klik kanan di titik lokasi,
   // koordinat (lat, long) akan muncul di menu yang tampil.
-  static const double lahanLatitude = -6.9175;   // contoh: Bandung
+  static const double lahanLatitude = -6.9175; // contoh: Bandung
   static const double lahanLongitude = 107.6191; // contoh: Bandung
 
   // ── Colors ───────────────────────────────────────────────────────────────────
@@ -30,7 +30,7 @@ class AppConstants {
   static const Color greenAccent = Color(0xFF20AA42);
   static const Color greenLight = Color(0xFF4BC267);
   static const Color greenPale = Color(0xFF7AD78F);
-  
+
   static const List<Color> greenPalette = [
     greenDark,
     greenMain,
@@ -75,6 +75,7 @@ class AppConstants {
   static const String keyToken = 'auth_token';
   static const String keyRole = 'user_role';
   static const String keyUserId = 'user_id';
-  static const String keyNama = 'user_nama';
+  static const String keyNamaDepan = 'user_nama_depan';
+  static const String keyNamaBelakang = 'user_nama_belakang';
   static const String keyUsername = 'user_username';
 }

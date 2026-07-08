@@ -1,3 +1,5 @@
+import '../utils/json_utils.dart';
+
 class ProposalModel {
   final int id;
   final int idPengguna;
@@ -6,8 +8,8 @@ class ProposalModel {
   final int? reviewedBy;
   final String judul;
   final String namaPenyusun;
-  final String status;       // draft, pending, disetujui, revisi, ditolak
-  final String statusRab;    // draft, pending, disetujui, revisi
+  final String status; // draft, pending, disetujui, revisi, ditolak
+  final String statusRab; // draft, pending, disetujui, revisi
   final String? catatanMentor;
   final String? catatanRabMentor;
   final double luasLahan;
@@ -57,16 +59,17 @@ class ProposalModel {
 
   factory ProposalModel.fromJson(Map<String, dynamic> json) {
     // Laravel kadang return {data: {...}}, kadang langsung flat
-    final d = json.containsKey('data') && json['data'] is Map
-        ? json['data'] as Map<String, dynamic>
-        : json;
+    final d =
+        json.containsKey('data') && json['data'] is Map
+            ? json['data'] as Map<String, dynamic>
+            : json;
 
     return ProposalModel(
-      id: d['id'] as int,
-      idPengguna: d['id_pengguna'] as int? ?? 0,
-      idKelompok: d['id_kelompok'] as int? ?? 0,
-      idLahan: d['id_lahan'] as int?,
-      reviewedBy: d['reviewed_by'] as int?,
+      id: JsonUtils.asInt(d['id']) ?? 0,
+      idPengguna: JsonUtils.asInt(d['id_pengguna']) ?? 0,
+      idKelompok: JsonUtils.asInt(d['id_kelompok']) ?? 0,
+      idLahan: JsonUtils.asInt(d['id_lahan']),
+      reviewedBy: JsonUtils.asInt(d['reviewed_by']),
       judul: d['judul']?.toString() ?? '',
       namaPenyusun: d['nama_penyusun']?.toString() ?? '',
       status: d['status']?.toString() ?? 'draft',
@@ -74,26 +77,27 @@ class ProposalModel {
       catatanMentor: d['catatan_mentor']?.toString(),
       catatanRabMentor: d['catatan_rab_mentor']?.toString(),
       luasLahan: double.tryParse(d['luas_lahan']?.toString() ?? '0') ?? 0,
-      jumlahPopulasi: d['jumlah_populasi'] as int? ?? 0,
+      jumlahPopulasi: JsonUtils.asInt(d['jumlah_populasi']) ?? 0,
       latarBelakang: d['latar_belakang']?.toString() ?? '',
       maksudTujuan: d['maksud_tujuan']?.toString() ?? '',
       waktuTempat: d['waktu_tempat']?.toString() ?? '',
       rencanaPenelitian: d['rencana_penelitian']?.toString() ?? '',
       namaTanaman: d['nama_tanaman']?.toString() ?? '',
-      perkiraanPanenPerPohon: d['perkiraan_panen_per_pohon'] != null
-          ? double.tryParse(d['perkiraan_panen_per_pohon'].toString())
-          : null,
+      perkiraanPanenPerPohon:
+          d['perkiraan_panen_per_pohon'] != null
+              ? double.tryParse(d['perkiraan_panen_per_pohon'].toString())
+              : null,
       totalPanenKg:
           double.tryParse(d['total_panen_kg']?.toString() ?? '0') ?? 0,
-      hargaSatuan:
-          double.tryParse(d['harga_satuan']?.toString() ?? '0') ?? 0,
+      hargaSatuan: double.tryParse(d['harga_satuan']?.toString() ?? '0') ?? 0,
       jarakTanam: d['jarak_tanam']?.toString(),
       masaPeriodeTanam: d['masa_periode_tanam']?.toString(),
       kesimpulanAnalisis: d['kesimpulan_analisis']?.toString(),
       createdAt: d['created_at']?.toString(),
-      namaKelompok: d['kelompok'] is Map
-          ? d['kelompok']['nama_kelompok']?.toString()
-          : d['nama_kelompok']?.toString(),
+      namaKelompok:
+          d['kelompok'] is Map
+              ? d['kelompok']['nama_kelompok']?.toString()
+              : d['nama_kelompok']?.toString(),
     );
   }
 
@@ -101,17 +105,23 @@ class ProposalModel {
 
   String get statusLabel {
     switch (status) {
-      case 'draft':     return 'Draft';
-      case 'pending':   return 'Menunggu Review';
-      case 'disetujui': return 'Disetujui';
-      case 'revisi':    return 'Perlu Revisi';
-      case 'ditolak':   return 'Ditolak';
-      default:          return status;
+      case 'draft':
+        return 'Draft';
+      case 'pending':
+        return 'Menunggu Review';
+      case 'disetujui':
+        return 'Disetujui';
+      case 'revisi':
+        return 'Perlu Revisi';
+      case 'ditolak':
+        return 'Ditolak';
+      default:
+        return status;
     }
   }
 
-  bool get isDraft    => status == 'draft';
-  bool get isRevisi   => status == 'revisi';
-  bool get canEdit    => isDraft || isRevisi;
-  bool get canSubmit  => isDraft || isRevisi;
+  bool get isDraft => status == 'draft';
+  bool get isRevisi => status == 'revisi';
+  bool get canEdit => isDraft || isRevisi;
+  bool get canSubmit => isDraft || isRevisi;
 }

@@ -1,4 +1,5 @@
-// lib/models/kelompok.dart
+import '../utils/json_parser.dart';
+
 class KelompokModel {
   final int id;
   final String namaKelompok;
@@ -38,7 +39,7 @@ class KelompokModel {
     final mentor = json['mentor'] as Map<String, dynamic>?;
     final komoditas = json['komoditas'] as Map<String, dynamic>?;
     final anggotaList = json['anggota'] as List? ?? [];
-    
+
     // Cari ketua
     String? ketua;
     if (anggotaList.isNotEmpty) {
@@ -51,21 +52,23 @@ class KelompokModel {
     }
 
     return KelompokModel(
-      id: json['id'] as int,
+      id: toInt(json['id']),
       namaKelompok: json['nama_kelompok'] as String? ?? '',
       tipeLahan: json['tipe_lahan'] as String? ?? 'open_field',
       deskripsi: json['deskripsi'] as String?,
       status: json['status'] as String? ?? 'aktif',
-      idMentor: json['id_mentor'] as int?,
-      namaMentor: mentor != null 
-          ? '${mentor['nama_depan'] ?? ''} ${mentor['nama_belakang'] ?? ''}'.trim()
-          : null,
-      idKomoditas: json['id_komoditas'] as int?,
+      idMentor: toIntNullable(json['id_mentor']),
+      namaMentor:
+          mentor != null
+              ? '${mentor['nama_depan'] ?? ''} ${mentor['nama_belakang'] ?? ''}'
+                  .trim()
+              : null,
+      idKomoditas: toIntNullable(json['id_komoditas']),
       namaKomoditas: komoditas?['nama_komoditas'] as String?,
       jumlahAnggota: anggotaList.length,
       namaKetua: ketua,
       anggota: anggotaList.map((a) => AnggotaModel.fromJson(a)).toList(),
-      progressPersen: json['progress_persen'] as int? ?? 0,
+      progressPersen: toInt(json['progress_persen']),
       umurTanam: json['umur_tanam'] as String?,
       statusBudidaya: json['status_budidaya'] as String?,
     );
@@ -73,9 +76,12 @@ class KelompokModel {
 
   String get labelTipeLahan {
     switch (tipeLahan) {
-      case 'greenhouse': return 'Greenhouse';
-      case 'open_field': return 'Open Field';
-      default: return tipeLahan;
+      case 'greenhouse':
+        return 'Greenhouse';
+      case 'open_field':
+        return 'Open Field';
+      default:
+        return tipeLahan;
     }
   }
 
@@ -113,9 +119,9 @@ class AnggotaModel {
     final namaDepan = json['nama_depan'] as String? ?? '';
     final namaBelakang = json['nama_belakang'] as String? ?? '';
     final peran = json['pivot']?['peran'] as String? ?? 'anggota';
-    
+
     return AnggotaModel(
-      id: json['id'] as int,
+      id: toInt(json['id']),
       namaLengkap: '$namaDepan $namaBelakang'.trim(),
       username: json['username'] as String?,
       peran: peran,

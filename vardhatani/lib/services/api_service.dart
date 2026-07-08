@@ -38,53 +38,32 @@ class ApiService {
     return http.get(uri, headers: headers);
   }
 
-  Future<http.Response> post(
-    Uri uri, {
-    Object? body,
-  }) async {
+  Future<http.Response> post(Uri uri, {Object? body}) async {
     final headers = await _getHeaders();
 
-    return http.post(
-      uri,
-      headers: headers,
-      body: body,
-    );
+    return http.post(uri, headers: headers, body: body);
   }
 
-  Future<http.Response> put(
-    Uri uri, {
-    Object? body,
-  }) async {
+  Future<http.Response> put(Uri uri, {Object? body}) async {
     final headers = await _getHeaders();
 
-    return http.put(
-      uri,
-      headers: headers,
-      body: body,
-    );
+    return http.put(uri, headers: headers, body: body);
   }
 
   Future<http.Response> delete(Uri uri) async {
     final headers = await _getHeaders();
 
-    return http.delete(
-      uri,
-      headers: headers,
-    );
+    return http.delete(uri, headers: headers);
   }
 
-  Map<String, dynamic> jsonDecodeBody(
-    http.Response response,
-  ) {
+  Map<String, dynamic> jsonDecodeBody(http.Response response) {
     final decoded = jsonDecode(response.body);
 
     if (decoded is Map<String, dynamic>) {
       return decoded;
     }
 
-    return {
-      'data': decoded,
-    };
+    return {'data': decoded};
   }
 
   // ── Response handler ─────────────────────────────────────────────────────────
@@ -100,7 +79,10 @@ class ApiService {
       throw Exception('Sesi habis, silakan login kembali');
     }
     if (response.statusCode == 403) {
-      final msg = (decoded is Map) ? (decoded['message'] ?? 'Akses ditolak') : 'Akses ditolak';
+      final msg =
+          (decoded is Map)
+              ? (decoded['message'] ?? 'Akses ditolak')
+              : 'Akses ditolak';
       throw Exception(msg);
     }
     if (response.statusCode == 404) {
@@ -108,16 +90,22 @@ class ApiService {
     }
     if (response.statusCode == 422) {
       final msg = (decoded is Map) ? (decoded['message'] ?? '') : '';
-      final errors = (decoded is Map) ? (decoded['errors'] ?? decoded['message']) : decoded;
+      final errors =
+          (decoded is Map)
+              ? (decoded['errors'] ?? decoded['message'])
+              : decoded;
       if (msg is String && msg.isNotEmpty && (decoded['errors'] == null)) {
         throw Exception(msg);
       }
       throw Exception(_formatValidationErrors(errors));
     }
     if (response.statusCode == 500) {
-      final msg = (decoded is Map) 
-          ? (decoded['message'] ?? decoded['error'] ?? 'Terjadi kesalahan pada server')
-          : 'Terjadi kesalahan pada server (500)';
+      final msg =
+          (decoded is Map)
+              ? (decoded['message'] ??
+                  decoded['error'] ??
+                  'Terjadi kesalahan pada server')
+              : 'Terjadi kesalahan pada server (500)';
       throw Exception(msg);
     }
     throw Exception('Server error (${response.statusCode})');
@@ -148,10 +136,7 @@ class ApiService {
   }) async {
     final uri = Uri.parse('$baseUrl$endpoint');
 
-    final request = http.MultipartRequest(
-      method,
-      uri,
-    );
+    final request = http.MultipartRequest(method, uri);
 
     final headers = await _getAuthHeader();
     request.headers.addAll(headers);
@@ -160,17 +145,13 @@ class ApiService {
 
     if (file != null) {
       request.files.add(
-        await http.MultipartFile.fromPath(
-          fileField,
-          file.path,
-        ),
+        await http.MultipartFile.fromPath(fileField, file.path),
       );
     }
 
     final streamed = await request.send();
 
-    final response =
-        await http.Response.fromStream(streamed);
+    final response = await http.Response.fromStream(streamed);
 
     return _handleResponse(response);
   }
@@ -183,7 +164,10 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/login'),
-        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
         body: jsonEncode({'email': email, 'password': password}),
       );
 
@@ -193,12 +177,22 @@ class ApiService {
         await prefs.setString(AppConstants.keyToken, data['token']);
         await prefs.setString(AppConstants.keyRole, data['user']['peran']);
         await prefs.setInt(AppConstants.keyUserId, data['user']['id']);
-        await prefs.setString(AppConstants.keyUsername, data['user']['username']);
-        await prefs.setString(AppConstants.keyNama, data['user']['nama_depan']);
+        await prefs.setString(
+          AppConstants.keyUsername,
+          data['user']['username'],
+        );
+        await prefs.setString(
+          AppConstants.keyNamaDepan,
+          data['user']['nama_depan'],
+        );
+        await prefs.setString(
+          AppConstants.keyNamaBelakang,
+          data['user']['nama_belakang'],
+        );
         return {
           'success': true,
           'role': data['user']['peran'],
-          'user': data['user']
+          'user': data['user'],
         };
       }
 
@@ -213,7 +207,10 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse('$baseUrl/register'),
-        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
         body: jsonEncode({
           'username': data['username'],
           'nama_depan': data['nama_depan'],
@@ -269,9 +266,10 @@ class ApiService {
 
   Future<Map<String, dynamic>> getAktivitas({String? status}) async {
     final headers = await _getHeaders();
-    final uri = Uri.parse('$baseUrl/aktivitas').replace(
-      queryParameters: status != null ? {'status': status} : null,
-    );
+    print(headers);
+    final uri = Uri.parse(
+      '$baseUrl/aktivitas',
+    ).replace(queryParameters: status != null ? {'status': status} : null);
     final response = await http.get(uri, headers: headers);
     return _handleResponse(response);
   }
@@ -409,7 +407,10 @@ class ApiService {
 
   Future<List<dynamic>> getKomoditas() async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/komoditas'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/komoditas'),
+      headers: headers,
+    );
     final result = await _handleResponse(response);
     return result['data'] as List<dynamic>? ?? [];
   }
@@ -444,7 +445,6 @@ class ApiService {
   // KELOMPOK
   // ============================================================
 
-
   /// GET /api/kelompok - List kelompok user
   Future<List<dynamic>> getKelompok() async {
     try {
@@ -453,16 +453,16 @@ class ApiService {
         Uri.parse('$baseUrl/kelompok'),
         headers: headers,
       );
-      
+
       print('========== GET KELOMPOK ==========');
       print('Status: ${response.statusCode}');
       print('Body: ${response.body}');
       print('===================================');
-      
+
       if (response.statusCode != 200) {
         throw Exception('Gagal memuat kelompok: ${response.statusCode}');
       }
-      
+
       final decoded = jsonDecode(response.body);
       if (decoded is List) {
         return decoded;
@@ -479,7 +479,7 @@ class ApiService {
         }
         return [decoded];
       }
-      
+
       return [];
     } catch (e) {
       print('Error getKelompok: $e');
@@ -571,7 +571,10 @@ class ApiService {
   }
 
   /// PUT /api/kelompok/{id} - Update kelompok
-  Future<Map<String, dynamic>> updateKelompok(int id, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateKelompok(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
     final headers = await _getHeaders();
     final response = await http.put(
       Uri.parse('$baseUrl/kelompok/$id'),
@@ -597,14 +600,20 @@ class ApiService {
 
   Future<List<dynamic>> getLahan() async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/lahan'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/lahan'),
+      headers: headers,
+    );
     final result = await _handleResponse(response);
     return result['data'] as List<dynamic>? ?? [];
   }
 
   Future<Map<String, dynamic>> getLahanById(int id) async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/lahan/$id'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/lahan/$id'),
+      headers: headers,
+    );
     final result = await _handleResponse(response);
     return result['data'] as Map<String, dynamic>? ?? result;
   }
@@ -627,7 +636,10 @@ class ApiService {
     );
   }
 
-  Future<Map<String, dynamic>> updateLahan(int id, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateLahan(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
     final headers = await _getHeaders();
     final response = await http.put(
       Uri.parse('$baseUrl/lahan/$id'),
@@ -639,7 +651,10 @@ class ApiService {
 
   Future<Map<String, dynamic>> deleteLahan(int id) async {
     final headers = await _getHeaders();
-    final response = await http.delete(Uri.parse('$baseUrl/lahan/$id'), headers: headers);
+    final response = await http.delete(
+      Uri.parse('$baseUrl/lahan/$id'),
+      headers: headers,
+    );
     return _handleResponse(response);
   }
 
@@ -649,14 +664,20 @@ class ApiService {
 
   Future<List<dynamic>> getKalender() async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/kalender'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/kalender'),
+      headers: headers,
+    );
     final result = await _handleResponse(response);
     return result['data'] as List<dynamic>? ?? [];
   }
 
   Future<Map<String, dynamic>> getKalenderById(int id) async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/kalender/$id'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/kalender/$id'),
+      headers: headers,
+    );
     return _handleResponse(response);
   }
 
@@ -670,7 +691,10 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  Future<Map<String, dynamic>> updateKalender(int id, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateKalender(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
     final headers = await _getHeaders();
     final response = await http.put(
       Uri.parse('$baseUrl/kalender/$id'),
@@ -682,7 +706,10 @@ class ApiService {
 
   Future<Map<String, dynamic>> deleteKalender(int id) async {
     final headers = await _getHeaders();
-    final response = await http.delete(Uri.parse('$baseUrl/kalender/$id'), headers: headers);
+    final response = await http.delete(
+      Uri.parse('$baseUrl/kalender/$id'),
+      headers: headers,
+    );
     return _handleResponse(response);
   }
 
@@ -707,14 +734,11 @@ class ApiService {
       params['tahun'] = tahun.toString();
     }
 
-    final uri = Uri.parse('$baseUrl/kalender').replace(
-      queryParameters: params.isEmpty ? null : params,
-    );
+    final uri = Uri.parse(
+      '$baseUrl/kalender',
+    ).replace(queryParameters: params.isEmpty ? null : params);
 
-    final response = await http.get(
-      uri,
-      headers: headers,
-    );
+    final response = await http.get(uri, headers: headers);
 
     final result = await _handleResponse(response);
 
@@ -727,14 +751,20 @@ class ApiService {
 
   Future<List<dynamic>> getProposal() async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/proposal'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/proposal'),
+      headers: headers,
+    );
     final result = await _handleResponse(response);
     return result['data'] as List<dynamic>? ?? [];
   }
 
   Future<Map<String, dynamic>> getProposalById(int id) async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/proposal/$id'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/proposal/$id'),
+      headers: headers,
+    );
     return _handleResponse(response);
   }
 
@@ -748,7 +778,10 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  Future<Map<String, dynamic>> updateProposal(int id, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateProposal(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
     final headers = await _getHeaders();
     final response = await http.put(
       Uri.parse('$baseUrl/proposal/$id'),
@@ -809,7 +842,8 @@ class ApiService {
   Future<List<dynamic>> getRab({int? idProposal}) async {
     final headers = await _getHeaders();
     final uri = Uri.parse('$baseUrl/rab').replace(
-      queryParameters: idProposal != null ? {'id_proposal': idProposal.toString()} : null,
+      queryParameters:
+          idProposal != null ? {'id_proposal': idProposal.toString()} : null,
     );
     final response = await http.get(uri, headers: headers);
     final result = await _handleResponse(response);
@@ -818,9 +852,9 @@ class ApiService {
 
   Future<Map<String, dynamic>> getRabDetail(int idProposal) async {
     final headers = await _getHeaders();
-    final uri = Uri.parse('$baseUrl/rab').replace(
-      queryParameters: {'id_proposal': idProposal.toString()},
-    );
+    final uri = Uri.parse(
+      '$baseUrl/rab',
+    ).replace(queryParameters: {'id_proposal': idProposal.toString()});
     final response = await http.get(uri, headers: headers);
     return _handleResponse(response);
   }
@@ -831,7 +865,10 @@ class ApiService {
 
   Future<Map<String, dynamic>> getRabById(int id) async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/rab/$id'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/rab/$id'),
+      headers: headers,
+    );
     return _handleResponse(response);
   }
 
@@ -845,7 +882,10 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  Future<Map<String, dynamic>> updateRab(int id, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateRab(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
     final headers = await _getHeaders();
     final response = await http.put(
       Uri.parse('$baseUrl/rab/$id'),
@@ -857,7 +897,10 @@ class ApiService {
 
   Future<Map<String, dynamic>> deleteRab(int id) async {
     final headers = await _getHeaders();
-    final response = await http.delete(Uri.parse('$baseUrl/rab/$id'), headers: headers);
+    final response = await http.delete(
+      Uri.parse('$baseUrl/rab/$id'),
+      headers: headers,
+    );
     return _handleResponse(response);
   }
 
@@ -868,7 +911,8 @@ class ApiService {
   Future<List<dynamic>> getDiskusi({int? idKelompok}) async {
     final headers = await _getHeaders();
     final uri = Uri.parse('$baseUrl/diskusi').replace(
-      queryParameters: idKelompok != null ? {'id_kelompok': idKelompok.toString()} : null,
+      queryParameters:
+          idKelompok != null ? {'id_kelompok': idKelompok.toString()} : null,
     );
     final response = await http.get(uri, headers: headers);
     final result = await _handleResponse(response);
@@ -877,7 +921,10 @@ class ApiService {
 
   Future<Map<String, dynamic>> getDiskusiById(int id) async {
     final headers = await _getHeaders();
-    final response = await http.get(Uri.parse('$baseUrl/diskusi/$id'), headers: headers);
+    final response = await http.get(
+      Uri.parse('$baseUrl/diskusi/$id'),
+      headers: headers,
+    );
     final result = await _handleResponse(response);
     return result['data'] as Map<String, dynamic>? ?? result;
   }
@@ -900,7 +947,10 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  Future<Map<String, dynamic>> updateDiskusi(int id, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateDiskusi(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
     final headers = await _getHeaders();
     final response = await http.put(
       Uri.parse('$baseUrl/diskusi/$id'),
@@ -912,7 +962,10 @@ class ApiService {
 
   Future<Map<String, dynamic>> deleteDiskusi(int id) async {
     final headers = await _getHeaders();
-    final response = await http.delete(Uri.parse('$baseUrl/diskusi/$id'), headers: headers);
+    final response = await http.delete(
+      Uri.parse('$baseUrl/diskusi/$id'),
+      headers: headers,
+    );
     return _handleResponse(response);
   }
 
@@ -942,7 +995,12 @@ class ApiService {
 
   Future<String?> getNamaDepan() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(AppConstants.keyNama);
+    return prefs.getString(AppConstants.keyNamaDepan);
+  }
+
+  Future<String?> getNamaBelakang() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(AppConstants.keyNamaBelakang);
   }
 
   Future<String?> getUsername() async {

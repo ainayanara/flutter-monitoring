@@ -1,3 +1,5 @@
+import '../utils/json_parser.dart';
+
 class UserModel {
   final int id;
   final String username;
@@ -15,25 +17,25 @@ class UserModel {
     required this.peran,
   });
 
-  String get namaLengkap => '$namaDepan $namaBelakang';
+  String get namaLengkap => '$namaDepan $namaBelakang'.trim();
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id:           json['id'] ?? 0,
-      username:     json['username'] ?? '',
-      namaDepan:    json['nama_depan'] ?? '',
-      namaBelakang: json['nama_belakang'] ?? '',
-      email:        json['email'] ?? '',
-      peran:        json['peran'] ?? 'siswa',
+      id: toInt(json['id']),
+      username: json['username']?.toString() ?? '',
+      namaDepan: json['nama_depan']?.toString() ?? '',
+      namaBelakang: json['nama_belakang']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      peran: json['peran']?.toString() ?? 'siswa',
     );
   }
 
   Map<String, dynamic> toJson() => {
-    'id':            id,
-    'username':      username,
-    'nama_depan':    namaDepan,
+    'id': id,
+    'username': username,
+    'nama_depan': namaDepan,
     'nama_belakang': namaBelakang,
-    'email':         email,
-    'peran':         peran,
+    'email': email,
+    'peran': peran,
   };
 }

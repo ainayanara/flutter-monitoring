@@ -1,3 +1,5 @@
+import '../utils/json_utils.dart';
+
 class LahanModel {
   final int id;
   // id_kelompok dan id_mentor dihapus — backend tidak lagi mengembalikan
@@ -32,24 +34,22 @@ class LahanModel {
   });
 
   factory LahanModel.fromJson(Map<String, dynamic> json) => LahanModel(
-        id: json['id'] as int,
-        idKomoditas: json['id_komoditas'] as int? ?? 0,
-        namaKomoditas: json['komoditas']?.toString() ?? '-',
-        tipeLahan: json['tipe_lahan']?.toString() ?? 'greenhouse',
-        jenisLahan: json['jenis_lahan']?.toString() ?? 'individu',
-        tanggalMulai:
-            DateTime.tryParse(json['tanggal_mulai']?.toString() ?? '') ??
-                DateTime.now(),
-        luas: double.tryParse(json['luas']?.toString() ?? '0') ?? 0,
-        longitude:
-            double.tryParse(json['longitude']?.toString() ?? '0') ?? 0,
-        latitude:
-            double.tryParse(json['latitude']?.toString() ?? '0') ?? 0,
-        dokumentasi: json['dokumentasi']?.toString(),
-        catatanAwal: json['catatan_awal']?.toString(),
-        umurTanam: json['umur_tanam'] as int? ?? 0,
-        estimasiSelesai: json['estimasi_selesai']?.toString(),
-      );
+    id: JsonUtils.asInt(json['id']) ?? 0,
+    idKomoditas: JsonUtils.asInt(json['id_komoditas']) ?? 0,
+    namaKomoditas: json['komoditas']?.toString() ?? '-',
+    tipeLahan: json['tipe_lahan']?.toString() ?? 'greenhouse',
+    jenisLahan: json['jenis_lahan']?.toString() ?? 'individu',
+    tanggalMulai:
+        DateTime.tryParse(json['tanggal_mulai']?.toString() ?? '') ??
+        DateTime.now(),
+    luas: double.tryParse(json['luas']?.toString() ?? '0') ?? 0,
+    longitude: double.tryParse(json['longitude']?.toString() ?? '0') ?? 0,
+    latitude: double.tryParse(json['latitude']?.toString() ?? '0') ?? 0,
+    dokumentasi: json['dokumentasi']?.toString(),
+    catatanAwal: json['catatan_awal']?.toString(),
+    umurTanam: JsonUtils.asInt(json['umur_tanam']) ?? 0,
+    estimasiSelesai: json['estimasi_selesai']?.toString(),
+  );
 
   bool get isKelompok => jenisLahan == 'kelompok';
 

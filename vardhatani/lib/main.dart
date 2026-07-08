@@ -41,7 +41,7 @@ import 'screens/sop/sop_screen.dart';
 import 'screens/mentor/mentor_aktivitas_screen.dart';
 import 'screens/mentor/mentor_proposal_screen.dart';
 import 'screens/mentor/mentor_rab_screen.dart';
-import 'screens/mentor/mentor_forum_screen.dart'; 
+import 'screens/mentor/mentor_forum_screen.dart';
 
 void main() => runApp(const VardhaTaniApp());
 
@@ -83,10 +83,14 @@ class VardhaTaniApp extends StatelessWidget {
           unselectedItemColor: AppConstants.textSecondary,
           type: BottomNavigationBarType.fixed,
           elevation: 12,
-          selectedLabelStyle:
-              TextStyle(fontWeight: FontWeight.w600, fontSize: 11),
-          unselectedLabelStyle:
-              TextStyle(fontWeight: FontWeight.normal, fontSize: 11),
+          selectedLabelStyle: TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: 11,
+          ),
+          unselectedLabelStyle: TextStyle(
+            fontWeight: FontWeight.normal,
+            fontSize: 11,
+          ),
         ),
       ),
 
@@ -94,13 +98,13 @@ class VardhaTaniApp extends StatelessWidget {
 
       routes: {
         // ── Auth & Onboarding ────────────────────────────────────────────────
-        '/':           (_) => const SplashScreen(),
+        '/': (_) => const SplashScreen(),
         '/onboarding': (_) => const OnboardingScreen(),
-        '/login':      (_) => const LoginScreen(),
-        '/signup':     (_) => const SignUpScreen(),
+        '/login': (_) => const LoginScreen(),
+        '/signup': (_) => const SignUpScreen(),
 
         // ── Dashboard (via MainScreen wrapper dengan BottomNav) ──────────────
-        '/dashboard-siswa':  (_) => const MainScreen(isMentor: false),
+        '/dashboard-siswa': (_) => const MainScreen(isMentor: false),
         '/dashboard-mentor': (_) => const MainScreen(isMentor: true),
 
         // ── Profile ──────────────────────────────────────────────────────────
@@ -109,27 +113,27 @@ class VardhaTaniApp extends StatelessWidget {
         // ── Aktivitas ────────────────────────────────────────────────────────
         // AktivitasFormScreen dihapus dari sini — butuh argumen idLahan,
         // gunakan Navigator.push langsung dari AktivitasScreen.
-        '/aktivitas': (_) => const AktivitasScreen(),
+        '/aktivitas': (_) => const AktivitasScreen(showBack: true),
 
         // ── Kalender ─────────────────────────────────────────────────────────
         // KalenderForm dihapus — butuh argumen, gunakan Navigator.push.
-        '/kalender': (_) => const KalenderScreen(),
+        '/kalender': (_) => const KalenderScreen(showBack: true),
 
         // ── Kelompok ─────────────────────────────────────────────────────────
         // KelompokDetailScreen butuh kelompokId int → onGenerateRoute.
-        '/kelompok':          (_) => const KelompokListScreen(),
-        '/kelompok/form':     (_) => const KelompokFormScreen(),
+        '/kelompok': (_) => const KelompokListScreen(showBack: true),
+        '/kelompok/form': (_) => const KelompokFormScreen(),
         '/kelompok/tersedia': (_) => const KelompokTersediaScreen(),
 
         // ── Lahan ────────────────────────────────────────────────────────────
         // LahanDetailScreen butuh LahanModel object → onGenerateRoute.
         // LahanFormKomoditasScreen dipanggil dari LahanFormIdentitasScreen.
-        '/lahan':      (_) => const LahanListScreen(),
+        '/lahan': (_) => const LahanListScreen(),
         '/lahan/form': (_) => const LahanFormIdentitasScreen(),
 
         // ── Proposal ─────────────────────────────────────────────────────────
         // ProposalDetailScreen butuh proposalId int → onGenerateRoute.
-        '/proposal':      (_) => const ProposalListScreen(),
+        '/proposal': (_) => const ProposalListScreen(),
         '/proposal/form': (_) => const ProposalFormScreen(),
 
         // ── RAB ──────────────────────────────────────────────────────────────
@@ -138,13 +142,13 @@ class VardhaTaniApp extends StatelessWidget {
         '/rab': (_) => const RabListScreen(),
 
         // ── SOP ──────────────────────────────────────────────────────────────
-        '/sop': (_) => const SopScreen(),
+        '/sop': (_) => const SopScreen(showBack: true),
 
         // ── Mentor ───────────────────────────────────────────────────────────
-        '/mentor/aktivitas': (_) => const MentorAktivitasScreen(),
-        '/mentor/proposal':  (_) => const MentorProposalScreen(),
-        '/mentor/rab':       (_) => const MentorRabScreen(),
-        '/mentor/forum':     (_) => const MentorForumScreen(), 
+        '/mentor/aktivitas': (_) => const MentorAktivitasScreen(showBack: true),
+        '/mentor/proposal': (_) => const MentorProposalScreen(),
+        '/mentor/rab': (_) => const MentorRabScreen(),
+        '/mentor/forum': (_) => const MentorForumScreen(),
       },
 
       // onGenerateRoute — untuk screen yang butuh argumen non-String
@@ -208,14 +212,19 @@ class _NotFoundScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.search_off_rounded,
-                  size: 64, color: AppConstants.textSecondary),
+              const Icon(
+                Icons.search_off_rounded,
+                size: 64,
+                color: AppConstants.textSecondary,
+              ),
               const SizedBox(height: 16),
               Text(
                 'Route "$routeName" tidak ditemukan.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontSize: 16, color: AppConstants.textSecondary),
+                  fontSize: 16,
+                  color: AppConstants.textSecondary,
+                ),
               ),
               const SizedBox(height: 16),
               ElevatedButton(

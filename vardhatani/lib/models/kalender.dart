@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../utils/constants.dart'; // ✅ TAMBAHKAN IMPORT
+import '../../utils/constants.dart';
+import '../utils/json_parser.dart';
 
 class KalenderModel {
   final int id;
@@ -30,18 +31,22 @@ class KalenderModel {
 
   factory KalenderModel.fromJson(Map<String, dynamic> json) {
     return KalenderModel(
-      id: json['id'] as int,
-      idLahan: json['id_lahan'] as int,
-      idKomoditas: json['id_komoditas'] as int?,
-      namaTahapan: json['nama_tahapan'] as String? ?? json['fase_budidaya'] as String? ?? '-',
+      id: toInt(json['id']),
+      idLahan: toInt(json['id_lahan']),
+      idKomoditas: toIntNullable(json['id_komoditas']),
+      namaTahapan:
+          json['nama_tahapan'] as String? ??
+          json['fase_budidaya'] as String? ??
+          '-',
       namaKegiatan: json['nama_kegiatan'] as String? ?? '-',
       komoditas: json['komoditas'] as String?,
       tipeLahan: json['tipe_lahan'] as String? ?? 'greenhouse',
       jenisLahan: json['jenis_lahan'] as String?,
       tanggalMulai: DateTime.parse(json['tanggal_mulai'] as String),
-      tanggalSelesai: json['tanggal_selesai'] != null
-          ? DateTime.parse(json['tanggal_selesai'] as String)
-          : DateTime.parse(json['tanggal_mulai'] as String),
+      tanggalSelesai:
+          json['tanggal_selesai'] != null
+              ? DateTime.parse(json['tanggal_selesai'] as String)
+              : DateTime.parse(json['tanggal_mulai'] as String),
       aktivitas: json['aktivitas'] as List<dynamic>?,
     );
   }
@@ -66,8 +71,16 @@ class KalenderModel {
   /// semua tanggal dalam rentang mulai-selesai (untuk marker kalender)
   List<DateTime> get rentangTanggal {
     final List<DateTime> days = [];
-    DateTime cursor = DateTime(tanggalMulai.year, tanggalMulai.month, tanggalMulai.day);
-    final end = DateTime(tanggalSelesai.year, tanggalSelesai.month, tanggalSelesai.day);
+    DateTime cursor = DateTime(
+      tanggalMulai.year,
+      tanggalMulai.month,
+      tanggalMulai.day,
+    );
+    final end = DateTime(
+      tanggalSelesai.year,
+      tanggalSelesai.month,
+      tanggalSelesai.day,
+    );
     while (!cursor.isAfter(end)) {
       days.add(cursor);
       cursor = cursor.add(const Duration(days: 1));
@@ -80,7 +93,7 @@ class KalenderModel {
     final today = DateTime.now();
     final t = DateTime(tanggal.year, tanggal.month, tanggal.day);
     final now = DateTime(today.year, today.month, today.day);
-    
+
     if (t.isBefore(now)) return 'terlewat';
     if (t.isAtSameMomentAs(now)) return 'terjadwal';
     return 'mendatang';
@@ -90,10 +103,14 @@ class KalenderModel {
   String getStatusLabel(DateTime tanggal) {
     final status = statusUntukTanggal(tanggal);
     switch (status) {
-      case 'terlewat': return 'Terlewat';
-      case 'terjadwal': return 'Hari Ini';
-      case 'mendatang': return 'Mendatang';
-      default: return status;
+      case 'terlewat':
+        return 'Terlewat';
+      case 'terjadwal':
+        return 'Hari Ini';
+      case 'mendatang':
+        return 'Mendatang';
+      default:
+        return status;
     }
   }
 
@@ -101,10 +118,14 @@ class KalenderModel {
   Color getStatusColor(DateTime tanggal) {
     final status = statusUntukTanggal(tanggal);
     switch (status) {
-      case 'terlewat': return AppConstants.red;
-      case 'terjadwal': return AppConstants.yellow;
-      case 'mendatang': return AppConstants.blue;
-      default: return AppConstants.textSecondary;
+      case 'terlewat':
+        return AppConstants.red;
+      case 'terjadwal':
+        return AppConstants.yellow;
+      case 'mendatang':
+        return AppConstants.blue;
+      default:
+        return AppConstants.textSecondary;
     }
   }
 

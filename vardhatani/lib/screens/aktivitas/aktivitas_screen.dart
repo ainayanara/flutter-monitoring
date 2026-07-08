@@ -7,7 +7,8 @@ import '../../widgets/custom_app_bar.dart';
 import '../../widgets/page_label.dart';
 
 class AktivitasScreen extends StatefulWidget {
-  const AktivitasScreen({super.key});
+  final bool showBack;
+  const AktivitasScreen({super.key, required this.showBack});
 
   @override
   State<AktivitasScreen> createState() => _AktivitasScreenState();
@@ -18,7 +19,12 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
 
   bool _isLoading = true;
   List<dynamic> _allItems = [];
-  Map<String, int> _ringkasan = {'terlewat': 0, 'terjadwal': 0, 'hari_ini': 0, 'selesai': 0};
+  Map<String, int> _ringkasan = {
+    'terlewat': 0,
+    'terjadwal': 0,
+    'hari_ini': 0,
+    'selesai': 0,
+  };
   String _selectedFilter = 'terlewat';
 
   @override
@@ -35,6 +41,7 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
       if (mounted) {
         setState(() {
           _allItems = result['data'] as List<dynamic>? ?? [];
+          print(result['data']);
           final r = result['ringkasan'] as Map<String, dynamic>? ?? {};
           _ringkasan = {
             'terlewat': r['terlewat'] ?? 0,
@@ -52,8 +59,9 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
   }
 
   List<dynamic> get _filteredItems {
-    // Gabungkan 'terjadwal' dan 'hari_ini' untuk tab Terjadwal
-    if (_selectedFilter == 'terjadwal') {
+    // Tab 'terjadwal' hanya menampilkan status 'terjadwal' (bukan hari_ini)
+    // Tab 'mendatang' menampilkan status 'terjadwal' dan 'hari_ini' (aktivitas yang belum lewat)
+    if (_selectedFilter == 'mendatang') {
       return _allItems
           .where((i) => i['status'] == 'terjadwal' || i['status'] == 'hari_ini')
           .toList();
@@ -89,10 +97,10 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
   }
 
   int _countFor(String cat) {
-    if (cat == 'terjadwal') {
+    if (cat == 'mendatang') {
+      // Mendatang = terjadwal + hari_ini (semua yang belum terlewat)
       return (_ringkasan['terjadwal'] ?? 0) + (_ringkasan['hari_ini'] ?? 0);
     }
-    if (cat == 'mendatang') return _ringkasan['terjadwal'] ?? 0;
     return _ringkasan[cat] ?? 0;
   }
 
@@ -101,16 +109,18 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
     return Scaffold(
       backgroundColor: AppConstants.bgLight,
       // ── AppBar mirip Figma: putih, judul kiri ────────────────────────────────
-      appBar: CustomAppBar(title: 'Aktivitas Budidaya', showBack: false),
+      appBar: CustomAppBar(
+        title: 'Aktivitas Budidaya',
+        showBack: widget.showBack,
+      ),
       body: Column(
-          children: [
-            const PageLabel(title: 'Aktivitas Budidaya'),
-            Expanded(
-              child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(),
-                    )
-                  : RefreshIndicator(
+        children: [
+          const PageLabel(title: 'Aktivitas Budidaya'),
+          Expanded(
+            child:
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : RefreshIndicator(
                       onRefresh: _loadAktivitas,
                       child: SingleChildScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -131,8 +141,8 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
                         ),
                       ),
                     ),
-            ),
-          ],
+          ),
+        ],
       ),
     );
   }
@@ -182,7 +192,9 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
               backgroundColor: Colors.white,
               foregroundColor: AppConstants.greenMain,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               elevation: 0,
             ),
           ),
@@ -195,18 +207,19 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
   Widget _buildFilterCards() {
     final cats = ['terlewat', 'terjadwal', 'mendatang'];
     return Row(
-      children: cats.asMap().entries.map((e) {
-        final i = e.key;
-        final cat = e.value;
-        return Expanded(
-          child: Row(
-            children: [
-              if (i > 0) const SizedBox(width: 8),
-              Expanded(child: _buildFilterCard(cat)),
-            ],
-          ),
-        );
-      }).toList(),
+      children:
+          cats.asMap().entries.map((e) {
+            final i = e.key;
+            final cat = e.value;
+            return Expanded(
+              child: Row(
+                children: [
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(child: _buildFilterCard(cat)),
+                ],
+              ),
+            );
+          }).toList(),
     );
   }
 
@@ -304,10 +317,13 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
             ),
           )
         else
-          ...items.map((item) => _buildAktivitasRow(item as Map<String, dynamic>)),
+          ...items.map(
+            (item) => _buildAktivitasRow(item as Map<String, dynamic>),
+          ),
 
-        // ── Card Aktivitas Hari Ini ──────────────────────────────────────
-        if (_allItems.any((i) => i['status'] == 'hari_ini')) ...[
+        // ── Card Aktivitas Hari Ini (hanya tampil di tab Mendatang) ─────
+        if (_selectedFilter == 'mendatang' &&
+            _allItems.any((i) => i['status'] == 'hari_ini')) ...[
           const SizedBox(height: 20),
           const Text(
             'Aktivitas Hari Ini',
@@ -315,8 +331,8 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
           ),
           const SizedBox(height: 10),
           ..._allItems
-            .where((i) => i['status'] == 'hari_ini')
-            .map((item) => _buildCardHariIni(item as Map<String, dynamic>)),
+              .where((i) => i['status'] == 'hari_ini')
+              .map((item) => _buildCardHariIni(item as Map<String, dynamic>)),
         ],
       ],
     );
@@ -365,7 +381,11 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Center(
-              child: Icon(Icons.image_outlined, size: 40, color: Colors.white38),
+              child: Icon(
+                Icons.image_outlined,
+                size: 40,
+                color: Colors.white38,
+              ),
             ),
           ),
           Padding(
@@ -389,7 +409,10 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
       text: TextSpan(
         style: const TextStyle(color: Colors.white, fontSize: 13),
         children: [
-          TextSpan(text: '$label: ', style: const TextStyle(fontWeight: FontWeight.w600)),
+          TextSpan(
+            text: '$label: ',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           TextSpan(text: value),
         ],
       ),
@@ -406,9 +429,7 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
       onTap: () async {
         final updated = await Navigator.push<bool>(
           context,
-          MaterialPageRoute(
-            builder: (_) => AktivitasUpdateScreen(item: item),
-          ),
+          MaterialPageRoute(builder: (_) => AktivitasUpdateScreen(item: item)),
         );
         if (updated == true) _loadAktivitas();
       },
@@ -443,10 +464,17 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
             ),
             Text(
               status == 'hari_ini' ? 'Hari Ini' : tanggal,
-              style: const TextStyle(color: AppConstants.textSecondary, fontSize: 12),
+              style: const TextStyle(
+                color: AppConstants.textSecondary,
+                fontSize: 12,
+              ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_right, size: 16, color: AppConstants.textSecondary),
+            const Icon(
+              Icons.chevron_right,
+              size: 16,
+              color: AppConstants.textSecondary,
+            ),
           ],
         ),
       ),

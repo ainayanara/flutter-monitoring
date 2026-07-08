@@ -42,25 +42,35 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
     setState(() => _loadingIds.add(langkah.id));
 
     final sebelumnya = _sop;
-    setState(() => _sop = _sop.withLangkahUpdated(langkah.id, !langkah.selesai));
+    setState(
+      () => _sop = _sop.withLangkahUpdated(langkah.id, !langkah.selesai),
+    );
 
     try {
       final result = await _apiService.toggleSopProgress(langkah.id);
-      final selesaiServer = result['selesai'] == true;
+      
+      // ✅ Ambil nilai selesai secara fleksibel (bisa di root, di dalam 'data', atau fallback ke toggle manual)
+      final rawSelesai = result['selesai'] ?? 
+                         (result['data'] is Map ? result['data']['selesai'] : result['data']);
+      final selesaiServer = JsonUtils.asBool(rawSelesai) ?? !langkah.selesai;
+
       if (mounted) {
-        setState(() => _sop = _sop.withLangkahUpdated(langkah.id, selesaiServer));
-        
+        setState(
+          () => _sop = _sop.withLangkahUpdated(langkah.id, selesaiServer),
+        );
+
         // ✅ Tampilkan snackbar feedback
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              selesaiServer 
-                ? '✅ Langkah "${langkah.judulLangkah}" selesai!' 
-                : '↩️ Langkah "${langkah.judulLangkah}" dibatalkan',
+              selesaiServer
+                  ? '✅ Langkah "${langkah.judulLangkah}" selesai!'
+                  : '↩️ Langkah "${langkah.judulLangkah}" dibatalkan',
             ),
-            backgroundColor: selesaiServer 
-                ? AppConstants.successGreen 
-                : AppConstants.warningOrange,
+            backgroundColor:
+                selesaiServer
+                    ? AppConstants.successGreen
+                    : AppConstants.warningOrange,
             duration: const Duration(seconds: 1),
           ),
         );
@@ -104,24 +114,33 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
               alignment: Alignment.center,
               child: Text(
                 '${langkah.urutan}',
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             )
           else
             SizedBox(
               width: 26,
               height: 26,
-              child: isLoading
-                  ? const Padding(
-                      padding: EdgeInsets.all(4.0),
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppConstants.greenMain),
-                    )
-                  : Checkbox(
-                      value: langkah.selesai,
-                      onChanged: (_) => _toggleLangkah(langkah), // ✅ Auto-update
-                      activeColor: AppConstants.greenMain,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
+              child:
+                  isLoading
+                      ? const Padding(
+                        padding: EdgeInsets.all(4.0),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppConstants.greenMain,
+                        ),
+                      )
+                      : Checkbox(
+                        value: langkah.selesai,
+                        onChanged:
+                            (_) => _toggleLangkah(langkah), // ✅ Auto-update
+                        activeColor: AppConstants.greenMain,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
             ),
           const SizedBox(width: 10),
           Expanded(
@@ -136,23 +155,30 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14.5,
-                      color: (!widget.isMentor && langkah.selesai)
-                          ? AppConstants.greenDark
-                          : AppConstants.textPrimary,
-                      decoration: (!widget.isMentor && langkah.selesai)
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
+                      color:
+                          (!widget.isMentor && langkah.selesai)
+                              ? AppConstants.greenDark
+                              : AppConstants.textPrimary,
+                      decoration:
+                          (!widget.isMentor && langkah.selesai)
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
                     ),
                   ),
-                  if (langkah.deskripsi != null && langkah.deskripsi!.isNotEmpty)
+                  if (langkah.deskripsi != null &&
+                      langkah.deskripsi!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         langkah.deskripsi!,
-                        style: const TextStyle(color: AppConstants.textSecondary, fontSize: 13),
+                        style: const TextStyle(
+                          color: AppConstants.textSecondary,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
-                  if (langkah.hasilDiharapkan != null && langkah.hasilDiharapkan!.isNotEmpty)
+                  if (langkah.hasilDiharapkan != null &&
+                      langkah.hasilDiharapkan!.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
@@ -182,7 +208,8 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
       },
       child: Scaffold(
         backgroundColor: AppConstants.bgLight,
-        appBar: CustomAppBar( // ✅ AppBar sesuai form aktivitas
+        appBar: CustomAppBar(
+          // ✅ AppBar sesuai form aktivitas
           title: '${widget.komoditas.namaKomoditas} • ${_sop.namaTahapan}',
           showBack: true,
           onBack: _backWithResult,
@@ -193,14 +220,20 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: AppConstants.greenMain,
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Text(
                   'Tahapan SOP',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
@@ -214,7 +247,10 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
               ),
               if (_sop.deskripsi.isNotEmpty) ...[
                 const SizedBox(height: 6),
-                Text(_sop.deskripsi, style: const TextStyle(color: AppConstants.textSecondary)),
+                Text(
+                  _sop.deskripsi,
+                  style: const TextStyle(color: AppConstants.textSecondary),
+                ),
               ],
               const SizedBox(height: 18),
 
@@ -224,19 +260,28 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
                 decoration: BoxDecoration(
                   color: AppConstants.greenMain.withOpacity(0.10),
                   borderRadius: BorderRadius.circular(AppConstants.radiusCard),
-                  border: Border.all(color: AppConstants.greenMain.withOpacity(0.25)),
+                  border: Border.all(
+                    color: AppConstants.greenMain.withOpacity(0.25),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
                       '⏱️ Waktu Pelaksanaan',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: AppConstants.greenDark, fontSize: 15),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppConstants.greenDark,
+                        fontSize: 15,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       JsonUtils.estimasiHariText(_sop.estimasiHari),
-                      style: const TextStyle(color: AppConstants.textSecondary, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppConstants.textSecondary,
+                        fontSize: 13,
+                      ),
                     ),
 
                     if (!widget.isMentor) ...[
@@ -244,7 +289,10 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Progress Tahapan', style: TextStyle(fontWeight: FontWeight.bold)),
+                          const Text(
+                            'Progress Tahapan',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                           Text('${_sop.progressPersen}%'),
                         ],
                       ),
@@ -254,7 +302,9 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
                         child: LinearProgressIndicator(
                           value: _sop.progressPersen / 100,
                           color: AppConstants.greenMain,
-                          backgroundColor: AppConstants.greenMain.withOpacity(0.2),
+                          backgroundColor: AppConstants.greenMain.withOpacity(
+                            0.2,
+                          ),
                           minHeight: 8,
                         ),
                       ),
@@ -263,7 +313,11 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
                     const SizedBox(height: 18),
                     Text(
                       '📋 Langkah-Langkah ${_sop.namaTahapan}:',
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: AppConstants.greenDark, fontSize: 14.5),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: AppConstants.greenDark,
+                        fontSize: 14.5,
+                      ),
                     ),
                     const SizedBox(height: 12),
 
@@ -281,7 +335,7 @@ class _SopLangkahScreenState extends State<SopLangkahScreen> {
           ),
         ),
         // ✅ TAMBAHKAN BOTTOM NAV
-        bottomNavigationBar: const BottomNavWrapper(currentIndex: 4),
+        // bottomNavigationBar: const BottomNavWrapper(currentIndex: 4),
       ),
     );
   }

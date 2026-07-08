@@ -9,7 +9,13 @@ import '../../widgets/custom_app_bar.dart';
 import '../../widgets/page_label.dart';
 
 class KelompokListScreen extends StatefulWidget {
-  const KelompokListScreen({super.key});
+  final bool isActive;
+  final bool showBack;
+  const KelompokListScreen({
+    super.key,
+    this.isActive = true,
+    required this.showBack,
+  });
 
   @override
   State<KelompokListScreen> createState() => _KelompokListScreenState();
@@ -21,6 +27,7 @@ class _KelompokListScreenState extends State<KelompokListScreen>
   List<KelompokModel> _kelompokList = [];
   bool _isLoading = true;
   bool _navigated = false;
+  bool _hasReturned = false;
   String? _errorMessage;
 
   @override
@@ -32,50 +39,67 @@ class _KelompokListScreenState extends State<KelompokListScreen>
     _loadData();
   }
 
+  @override
+  void didUpdateWidget(KelompokListScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      _hasReturned = false;
+      _navigated = false;
+      _loadData();
+    } else if (oldWidget.isActive && !widget.isActive) {
+      _hasReturned = false;
+      _navigated = false;
+    }
+  }
+
   Future<void> _loadData() async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-    
+
     try {
       print('🔄 Loading kelompok...');
-      
+
       final response = await _apiService.getKelompok();
-      
+
       print('📦 Response: $response');
       print('📦 Type: ${response.runtimeType}');
       print('📦 Length: ${response.length}');
-      
-      final list = response
-          .map((json) => KelompokModel.fromJson(json as Map<String, dynamic>))
-          .toList();
+
+      final list =
+          response
+              .map(
+                (json) => KelompokModel.fromJson(json as Map<String, dynamic>),
+              )
+              .toList();
 
       print('✅ List kelompok: ${list.length} data');
 
       if (!mounted) return;
-      
+
       setState(() {
         _kelompokList = list;
         _isLoading = false;
       });
 
-      if (list.length == 1 && !_navigated) {
-        _navigated = true;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => KelompokDetailScreen(kelompokId: list.first.id),
-              ),
-            ).then((_) {
-              _navigated = false;
-              _loadData();
-            });
-          }
-        });
-      }
+      // if (list.length == 1 && !_navigated && widget.isActive && !_hasReturned) {
+      //   _navigated = true;
+      //   WidgetsBinding.instance.addPostFrameCallback((_) {
+      //     if (mounted) {
+      //       Navigator.push(
+      //         context,
+      //         MaterialPageRoute(
+      //           builder: (_) => KelompokDetailScreen(kelompokId: list.first.id),
+      //         ),
+      //       ).then((_) {
+      //         _navigated = false;
+      //         _hasReturned = true;
+      //         _loadData();
+      //       });
+      //     }
+      //   });
+      // }
     } catch (e) {
       print('❌ Error load kelompok: $e');
       if (mounted) {
@@ -93,24 +117,26 @@ class _KelompokListScreenState extends State<KelompokListScreen>
 
     return Scaffold(
       backgroundColor: AppConstants.bgLight,
-      appBar: CustomAppBar(title: 'Kelompok', showBack: false),
+      appBar: CustomAppBar(title: 'Kelompok', showBack: widget.showBack),
       body: Column(
         children: [
           const PageLabel(title: 'Kelola Kelompok'),
           Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : RefreshIndicator(
-                    onRefresh: () async {
-                      _navigated = false;
-                      await _loadData();
-                    },
-                    child: _errorMessage != null
-                        ? _buildErrorState()
-                        : _kelompokList.isEmpty
-                            ? _buildEmptyState()
-                            : _buildKelompokList(),
-                  ),
+            child:
+                _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : RefreshIndicator(
+                      onRefresh: () async {
+                        _navigated = false;
+                        await _loadData();
+                      },
+                      child:
+                          _errorMessage != null
+                              ? _buildErrorState()
+                              : _kelompokList.isEmpty
+                              ? _buildEmptyState()
+                              : _buildKelompokList(),
+                    ),
           ),
         ],
       ),
@@ -250,7 +276,11 @@ class _KelompokListScreenState extends State<KelompokListScreen>
                     color: AppConstants.greenMain.withAlpha(30),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(Icons.group, color: AppConstants.greenMain, size: 28),
+                  child: Icon(
+                    Icons.group,
+                    color: AppConstants.greenMain,
+                    size: 28,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -259,16 +289,25 @@ class _KelompokListScreenState extends State<KelompokListScreen>
                     children: [
                       Text(
                         kelompok.namaKelompok,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Komoditas: ${kelompok.namaKomoditas ?? '-'}',
-                        style: TextStyle(fontSize: 13, color: AppConstants.textSecondary),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppConstants.textSecondary,
+                        ),
                       ),
                       Text(
                         'Anggota: ${kelompok.jumlahAnggota} orang',
-                        style: TextStyle(fontSize: 12, color: AppConstants.textSecondary),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppConstants.textSecondary,
+                        ),
                       ),
                     ],
                   ),

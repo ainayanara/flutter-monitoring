@@ -27,8 +27,6 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset('assets/img/logo_vt.png', width: 120),
-            const SizedBox(height: 20),
             RichText(
               text: TextSpan(
                 style: GoogleFonts.mansalva(
@@ -36,10 +34,15 @@ class _SplashScreenState extends State<SplashScreen> {
                   fontWeight: FontWeight.bold,
                 ),
                 children: const [
-                  TextSpan(text: 'VardhaTani', style: TextStyle(color: AppConstants.greenDark)),
+                  TextSpan(
+                    text: 'VardhaTani',
+                    style: TextStyle(color: AppConstants.greenDark),
+                  ),
                 ],
               ),
             ),
+            const SizedBox(height: 12),
+            Image.asset('assets/img/logo_vt.png', width: 120),
           ],
         ),
       ),

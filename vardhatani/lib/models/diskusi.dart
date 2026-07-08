@@ -1,3 +1,5 @@
+import '../utils/json_parser.dart';
+
 // Model untuk forum diskusi kelompok.
 // Mengikuti bentuk response DiskusiController::formatThread() &
 // formatReply() di Laravel — field flat 'nama_pengirim' (string),
@@ -12,7 +14,7 @@ class DiskusiModel {
   final String namaPengirim;
   final String? peranPengirim; // 'siswa' atau 'mentor'
   final DateTime? createdAt;
-  final String? waktuRelatif;  // contoh: "5 menit yang lalu"
+  final String? waktuRelatif; // contoh: "5 menit yang lalu"
   final int jumlahReply;
   final List<DiskusiReplyModel> replies;
 
@@ -34,33 +36,32 @@ class DiskusiModel {
   factory DiskusiModel.fromJson(Map<String, dynamic> json) {
     List<DiskusiReplyModel> repliesList = [];
     if (json['replies'] != null && json['replies'] is List) {
-      repliesList = (json['replies'] as List)
-          .map((r) => DiskusiReplyModel.fromJson(r as Map<String, dynamic>))
-          .toList();
+      repliesList =
+          (json['replies'] as List)
+              .map((r) => DiskusiReplyModel.fromJson(r as Map<String, dynamic>))
+              .toList();
     }
 
     return DiskusiModel(
-      id: json['id'] is int ? json['id'] : int.tryParse('${json['id']}') ?? 0,
-      idKelompok: json['id_kelompok'] is int
-          ? json['id_kelompok']
-          : int.tryParse('${json['id_kelompok']}'),
+      id: toInt(json['id']),
+      idKelompok: toIntNullable(json['id_kelompok']),
       namaKelompok: json['nama_kelompok']?.toString(),
       judul: json['judul']?.toString(),
       pesan: json['pesan']?.toString() ?? '',
-      idPengguna: json['id_pengguna'] is int
-          ? json['id_pengguna']
-          : int.tryParse('${json['id_pengguna']}') ?? 0,
+      idPengguna: toInt(json['id_pengguna']),
       // Laravel mengembalikan 'nama_pengirim' sebagai string flat,
       // BUKAN objek nested 'pengirim': {'nama_depan': ...}
       namaPengirim: json['nama_pengirim']?.toString() ?? 'Pengguna',
       peranPengirim: json['peran']?.toString(),
-      createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'].toString())
-          : null,
+      createdAt:
+          json['created_at'] != null
+              ? DateTime.tryParse(json['created_at'].toString())
+              : null,
       waktuRelatif: json['waktu']?.toString(),
-      jumlahReply: json['jumlah_reply'] is int
-          ? json['jumlah_reply']
-          : int.tryParse('${json['jumlah_reply']}') ?? repliesList.length,
+      jumlahReply:
+          json['jumlah_reply'] != null
+              ? toInt(json['jumlah_reply'])
+              : repliesList.length,
       replies: repliesList,
     );
   }
@@ -94,19 +95,16 @@ class DiskusiReplyModel {
 
   factory DiskusiReplyModel.fromJson(Map<String, dynamic> json) {
     return DiskusiReplyModel(
-      id: json['id'] is int ? json['id'] : int.tryParse('${json['id']}') ?? 0,
-      idParent: json['id_parent'] is int
-          ? json['id_parent']
-          : int.tryParse('${json['id_parent']}'),
+      id: toInt(json['id']),
+      idParent: toIntNullable(json['id_parent']),
       pesan: json['pesan']?.toString() ?? '',
-      idPengguna: json['id_pengguna'] is int
-          ? json['id_pengguna']
-          : int.tryParse('${json['id_pengguna']}') ?? 0,
+      idPengguna: toInt(json['id_pengguna']),
       namaPengirim: json['nama_pengirim']?.toString() ?? 'Pengguna',
       peranPengirim: json['peran']?.toString(),
-      createdAt: json['created_at'] != null
-          ? DateTime.tryParse(json['created_at'].toString())
-          : null,
+      createdAt:
+          json['created_at'] != null
+              ? DateTime.tryParse(json['created_at'].toString())
+              : null,
       waktuRelatif: json['waktu']?.toString(),
     );
   }

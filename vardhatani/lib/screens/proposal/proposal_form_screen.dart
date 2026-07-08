@@ -52,10 +52,20 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
   @override
   void dispose() {
     for (final c in [
-      _judulCtrl, _luasCtrl, _populasiCtrl, _namaTanamanCtrl,
-      _latarCtrl, _tujuanCtrl, _waktuCtrl, _rencanCtrl,
-      _panenPerPohonCtrl, _totalPanenCtrl, _hargaCtrl,
-      _jarakCtrl, _periodeCtrl, _kesimpulanCtrl,
+      _judulCtrl,
+      _luasCtrl,
+      _populasiCtrl,
+      _namaTanamanCtrl,
+      _latarCtrl,
+      _tujuanCtrl,
+      _waktuCtrl,
+      _rencanCtrl,
+      _panenPerPohonCtrl,
+      _totalPanenCtrl,
+      _hargaCtrl,
+      _jarakCtrl,
+      _periodeCtrl,
+      _kesimpulanCtrl,
     ]) {
       c.dispose();
     }
@@ -86,9 +96,10 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
     try {
       final raw = await _api.getKelompok();
       setState(() {
-        _kelompokList = JsonUtils.asMapList(raw)
-            .map((j) => KelompokModel.fromJson(j))
-            .toList();
+        _kelompokList =
+            JsonUtils.asMapList(
+              raw,
+            ).map((j) => KelompokModel.fromJson(j)).toList();
         _loadingKelompok = false;
       });
     } catch (e) {
@@ -168,9 +179,11 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(submitLangsung
-                ? '✅ Proposal berhasil dikirim ke mentor!'
-                : '✅ Proposal disimpan sebagai draft.'),
+            content: Text(
+              submitLangsung
+                  ? '✅ Proposal berhasil dikirim ke mentor!'
+                  : '✅ Proposal disimpan sebagai draft.',
+            ),
             backgroundColor: AppConstants.successGreen,
           ),
         );
@@ -201,282 +214,326 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
         title: isEdit ? 'Edit Proposal' : 'Buat Proposal',
         showBack: true,
       ),
-      body: _loadingKelompok
-          ? const Center(child: CircularProgressIndicator())
-          : Form(
-              key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.all(AppConstants.paddingPage),
-                children: [
-                  Text(
-                    '📋 ${isEdit ? 'Edit' : 'Buat'} Proposal Budidaya',
-                    style: TextStyle(
+      body:
+          _loadingKelompok
+              ? const Center(child: CircularProgressIndicator())
+              : Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.all(AppConstants.paddingPage),
+                  children: [
+                    Text(
+                      '📋 ${isEdit ? 'Edit' : 'Buat'} Proposal Budidaya',
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: AppConstants.greenDark),
-                  ),
-                  const Text(
-                    'Lengkapi rencana kegiatanmu untuk ditinjau oleh Mentor',
-                    style: TextStyle(
-                        color: AppConstants.textSecondary, fontSize: 13),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // ── Judul & Kelompok ──────────────────────────────────
-                  _fieldLabel('Judul Proposal'),
-                  TextFormField(
-                    controller: _judulCtrl,
-                    decoration: _dec('Masukkan judul proposal'),
-                    validator: _wajib,
-                    textCapitalization: TextCapitalization.sentences,
-                  ),
-                  const SizedBox(height: 10),
-
-                  _fieldLabel('Kelompok'),
-                  if (_kelompokList.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppConstants.warningOrange.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(10),
+                        color: AppConstants.greenDark,
                       ),
-                      child: const Text(
-                        '⚠️ Anda belum memiliki kelompok. Buat kelompok terlebih dahulu.',
-                        style: TextStyle(color: AppConstants.warningOrange),
-                      ),
-                    )
-                  else
-                    DropdownButtonFormField<int>(
-                      value: _selectedKelompokId,
-                      decoration: _dec('Pilih kelompok'),
-                      items: _kelompokList.map((k) {
-                        return DropdownMenuItem(
-                            value: k.id,
-                            child: Text(k.namaKelompok,
-                                overflow: TextOverflow.ellipsis));
-                      }).toList(),
-                      onChanged: (v) =>
-                          setState(() => _selectedKelompokId = v),
-                      validator: (v) =>
-                          v == null ? 'Pilih kelompok' : null,
                     ),
-                  const SizedBox(height: 16),
+                    const Text(
+                      'Lengkapi rencana kegiatanmu untuk ditinjau oleh Mentor',
+                      style: TextStyle(
+                        color: AppConstants.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
 
-                  // ── Accordion BABs ────────────────────────────────────
-                  _accordion(
-                    index: 0,
-                    title: 'BAB I PENDAHULUAN',
-                    hint: 'Berisi latar belakang mengapa usaha ini dilakukan',
-                    child: Column(
-                      children: [
-                        _field('Luas Lahan (m²)',
+                    // ── Judul & Kelompok ──────────────────────────────────
+                    _fieldLabel('Judul Proposal'),
+                    TextFormField(
+                      controller: _judulCtrl,
+                      decoration: _dec('Masukkan judul proposal'),
+                      validator: _wajib,
+                      textCapitalization: TextCapitalization.sentences,
+                    ),
+                    const SizedBox(height: 10),
+
+                    _fieldLabel('Kelompok'),
+                    if (_kelompokList.isEmpty)
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppConstants.warningOrange.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Text(
+                          '⚠️ Anda belum memiliki kelompok. Buat kelompok terlebih dahulu.',
+                          style: TextStyle(color: AppConstants.warningOrange),
+                        ),
+                      )
+                    else
+                      DropdownButtonFormField<int>(
+                        value: _selectedKelompokId,
+                        decoration: _dec('Pilih kelompok'),
+                        items:
+                            _kelompokList.map((k) {
+                              return DropdownMenuItem(
+                                value: k.id,
+                                child: Text(
+                                  k.namaKelompok,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                        onChanged:
+                            (v) => setState(() => _selectedKelompokId = v),
+                        validator: (v) => v == null ? 'Pilih kelompok' : null,
+                      ),
+                    const SizedBox(height: 16),
+
+                    // ── Accordion BABs ────────────────────────────────────
+                    _accordion(
+                      index: 0,
+                      title: 'BAB I PENDAHULUAN',
+                      hint: 'Berisi latar belakang mengapa usaha ini dilakukan',
+                      child: Column(
+                        children: [
+                          _field(
+                            'Luas Lahan (m²)',
                             'cth: 200',
                             ctrl: _luasCtrl,
                             keyboard: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
-                                  RegExp(r'[\d.]'))
-                            ]),
-                        const SizedBox(height: 10),
-                        _field('Jumlah Populasi (tanaman)',
+                                RegExp(r'[\d.]'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _field(
+                            'Jumlah Populasi (tanaman)',
                             'cth: 500',
                             ctrl: _populasiCtrl,
                             keyboard: TextInputType.number,
                             inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly
-                            ]),
-                        const SizedBox(height: 10),
-                        _field('Latar Belakang',
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _field(
+                            'Latar Belakang',
                             'Tuliskan alasan mengapa kamu memilih usaha ini...',
                             ctrl: _latarCtrl,
-                            maxLines: 5),
-                      ],
+                            maxLines: 5,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
 
-                  _accordion(
-                    index: 1,
-                    title: 'BAB II MAKSUD & TUJUAN',
-                    hint: 'Apa yang ingin dicapai dari usaha ini',
-                    child: _field(
-                      'Maksud dan Tujuan',
-                      'Tuliskan maksud dan tujuan dilakukannya usaha budidaya ini...',
-                      ctrl: _tujuanCtrl,
-                      maxLines: 5,
+                    _accordion(
+                      index: 1,
+                      title: 'BAB II MAKSUD & TUJUAN',
+                      hint: 'Apa yang ingin dicapai dari usaha ini',
+                      child: _field(
+                        'Maksud dan Tujuan',
+                        'Tuliskan maksud dan tujuan dilakukannya usaha budidaya ini...',
+                        ctrl: _tujuanCtrl,
+                        maxLines: 5,
+                      ),
                     ),
-                  ),
 
-                  _accordion(
-                    index: 2,
-                    title: 'BAB III WAKTU & TEMPAT',
-                    hint: 'Kapan dan di mana kegiatan dilaksanakan',
-                    child: _field(
-                      'Waktu dan Tempat',
-                      'cth: Bulan April – Juli 2026, di lahan greenhouse Desa ...',
-                      ctrl: _waktuCtrl,
-                      maxLines: 3,
+                    _accordion(
+                      index: 2,
+                      title: 'BAB III WAKTU & TEMPAT',
+                      hint: 'Kapan dan di mana kegiatan dilaksanakan',
+                      child: _field(
+                        'Waktu dan Tempat',
+                        'cth: Bulan April – Juli 2026, di lahan greenhouse Desa ...',
+                        ctrl: _waktuCtrl,
+                        maxLines: 3,
+                      ),
                     ),
-                  ),
 
-                  _accordion(
-                    index: 3,
-                    title: 'BAB IV RENCANA PENELITIAN',
-                    hint: 'Metode, jadwal, dan rencana kerja kegiatan',
-                    child: Column(
-                      children: [
-                        _field('Nama Tanaman',
+                    _accordion(
+                      index: 3,
+                      title: 'BAB IV RENCANA PENELITIAN',
+                      hint: 'Metode, jadwal, dan rencana kerja kegiatan',
+                      child: Column(
+                        children: [
+                          _field(
+                            'Nama Tanaman',
                             'cth: Tomat Servo F1',
-                            ctrl: _namaTanamanCtrl),
-                        const SizedBox(height: 10),
-                        _field('Jarak Tanam',
+                            ctrl: _namaTanamanCtrl,
+                          ),
+                          const SizedBox(height: 10),
+                          _field(
+                            'Jarak Tanam',
                             'cth: 60 x 40 cm (opsional)',
                             ctrl: _jarakCtrl,
-                            required: false),
-                        const SizedBox(height: 10),
-                        _field('Masa Periode Tanam',
+                            required: false,
+                          ),
+                          const SizedBox(height: 10),
+                          _field(
+                            'Masa Periode Tanam',
                             'cth: 90 hari (opsional)',
                             ctrl: _periodeCtrl,
-                            required: false),
-                        const SizedBox(height: 10),
-                        _field(
-                          'Rencana Penelitian / Kegiatan',
-                          'Jelaskan tahapan kegiatan yang akan dilakukan...',
-                          ctrl: _rencanCtrl,
-                          maxLines: 5,
-                        ),
-                      ],
+                            required: false,
+                          ),
+                          const SizedBox(height: 10),
+                          _field(
+                            'Rencana Penelitian / Kegiatan',
+                            'Jelaskan tahapan kegiatan yang akan dilakukan...',
+                            ctrl: _rencanCtrl,
+                            maxLines: 5,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
 
-                  _accordion(
-                    index: 4,
-                    title: 'BAB V ANALISIS USAHA',
-                    hint: 'Perkiraan hasil panen, harga, dan kalkulasi keuntungan',
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _field('Perkiraan Panen per Pohon (kg)',
+                    _accordion(
+                      index: 4,
+                      title: 'BAB V ANALISIS USAHA',
+                      hint:
+                          'Perkiraan hasil panen, harga, dan kalkulasi keuntungan',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _field(
+                            'Perkiraan Panen per Pohon (kg)',
                             'cth: 2.5 (opsional)',
                             ctrl: _panenPerPohonCtrl,
                             keyboard: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
-                                  RegExp(r'[\d.]'))
+                                RegExp(r'[\d.]'),
+                              ),
                             ],
-                            required: false),
-                        const SizedBox(height: 10),
-                        _field('Total Panen (kg)',
+                            required: false,
+                          ),
+                          const SizedBox(height: 10),
+                          _field(
+                            'Total Panen (kg)',
                             'cth: 4000',
                             ctrl: _totalPanenCtrl,
                             keyboard: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
-                                  RegExp(r'[\d.]'))
-                            ]),
-                        const SizedBox(height: 10),
-                        _field('Harga Satuan (Rp/kg)',
+                                RegExp(r'[\d.]'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _field(
+                            'Harga Satuan (Rp/kg)',
                             'cth: 1200',
                             ctrl: _hargaCtrl,
                             keyboard: TextInputType.number,
                             inputFormatters: [
                               FilteringTextInputFormatter.allow(
-                                  RegExp(r'[\d.]'))
-                            ]),
-                        const SizedBox(height: 10),
-                        _field(
-                          'Kesimpulan Analisis (opsional)',
-                          'Tuliskan ringkasan potensi keuntungan dari usaha ini...',
-                          ctrl: _kesimpulanCtrl,
-                          maxLines: 3,
-                          required: false,
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppConstants.menuRabBg,
-                            borderRadius:
-                                BorderRadius.circular(AppConstants.radiusBtn),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.info_outline,
-                                  color: AppConstants.menuRabIcon,
-                                  size: 18),
-                              const SizedBox(width: 8),
-                              const Expanded(
-                                child: Text(
-                                  '💡 Detail biaya (RAB) bisa diisi setelah proposal disimpan melalui fitur RAB.',
-                                  style: TextStyle(fontSize: 12),
-                                ),
+                                RegExp(r'[\d.]'),
                               ),
                             ],
+                          ),
+                          const SizedBox(height: 10),
+                          _field(
+                            'Kesimpulan Analisis (opsional)',
+                            'Tuliskan ringkasan potensi keuntungan dari usaha ini...',
+                            ctrl: _kesimpulanCtrl,
+                            maxLines: 3,
+                            required: false,
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppConstants.menuRabBg,
+                              borderRadius: BorderRadius.circular(
+                                AppConstants.radiusBtn,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.info_outline,
+                                  color: AppConstants.menuRabIcon,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                const Expanded(
+                                  child: Text(
+                                    '💡 Detail biaya (RAB) bisa diisi setelah proposal disimpan melalui fitur RAB.',
+                                    style: TextStyle(fontSize: 12),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // ── Tombol ────────────────────────────────────────────
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed:
+                                _saving
+                                    ? null
+                                    : () => _save(submitLangsung: false),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppConstants.greenMain,
+                              side: const BorderSide(
+                                color: AppConstants.greenMain,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppConstants.radiusBtn,
+                                ),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child: const Text(
+                              '💾 Simpan Draft',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed:
+                                _saving
+                                    ? null
+                                    : () => _save(submitLangsung: true),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppConstants.greenMain,
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppConstants.radiusBtn,
+                                ),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            child:
+                                _saving
+                                    ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                    : const Text(
+                                      '📤 Kirim ke Mentor',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // ── Tombol ────────────────────────────────────────────
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _saving
-                              ? null
-                              : () => _save(submitLangsung: false),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppConstants.greenMain,
-                            side: const BorderSide(
-                                color: AppConstants.greenMain),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                    AppConstants.radiusBtn)),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 14),
-                          ),
-                          child: const Text('💾 Simpan Draft',
-                              style:
-                                  TextStyle(fontWeight: FontWeight.bold)),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: _saving
-                              ? null
-                              : () => _save(submitLangsung: true),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppConstants.greenMain,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                    AppConstants.radiusBtn)),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 14),
-                          ),
-                          child: _saving
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white),
-                                )
-                              : const Text('📤 Kirim ke Mentor',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold)),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                ],
+                    const SizedBox(height: 32),
+                  ],
+                ),
               ),
-            ),
-      bottomNavigationBar: const BottomNavWrapper(currentIndex: 3),
+      // bottomNavigationBar: const BottomNavWrapper(currentIndex: 3),
     );
   }
 
@@ -503,18 +560,15 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
             onTap: () => setState(() => _expanded[index] = !_expanded[index]),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: isOpen
-                    ? AppConstants.greenMain
-                    : Colors.transparent,
+                color: isOpen ? AppConstants.greenMain : Colors.transparent,
                 borderRadius: BorderRadius.vertical(
                   top: const Radius.circular(AppConstants.radiusCard - 1),
-                  bottom: isOpen
-                      ? Radius.zero
-                      : const Radius.circular(
-                          AppConstants.radiusCard - 1),
+                  bottom:
+                      isOpen
+                          ? Radius.zero
+                          : const Radius.circular(AppConstants.radiusCard - 1),
                 ),
               ),
               child: Row(
@@ -528,17 +582,19 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
-                            color: isOpen
-                                ? Colors.white
-                                : AppConstants.textPrimary,
+                            color:
+                                isOpen
+                                    ? Colors.white
+                                    : AppConstants.textPrimary,
                           ),
                         ),
                         if (!isOpen)
                           Text(
                             hint,
                             style: const TextStyle(
-                                fontSize: 11,
-                                color: AppConstants.textSecondary),
+                              fontSize: 11,
+                              color: AppConstants.textSecondary,
+                            ),
                           ),
                       ],
                     ),
@@ -547,9 +603,7 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
                     isOpen
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
-                    color: isOpen
-                        ? Colors.white
-                        : AppConstants.textSecondary,
+                    color: isOpen ? Colors.white : AppConstants.textSecondary,
                   ),
                 ],
               ),
@@ -566,13 +620,16 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
   }
 
   Widget _fieldLabel(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(text,
-            style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: AppConstants.textPrimary)),
-      );
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
+        color: AppConstants.textPrimary,
+      ),
+    ),
+  );
 
   Widget _field(
     String label,
@@ -582,53 +639,52 @@ class _ProposalFormScreenState extends State<ProposalFormScreen> {
     TextInputType keyboard = TextInputType.text,
     List<TextInputFormatter>? inputFormatters,
     bool required = true,
-  }) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: AppConstants.textSecondary)),
-          const SizedBox(height: 4),
-          TextFormField(
-            controller: ctrl,
-            maxLines: maxLines,
-            keyboardType: keyboard,
-            inputFormatters: inputFormatters,
-            textCapitalization: maxLines > 1
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: AppConstants.textSecondary,
+        ),
+      ),
+      const SizedBox(height: 4),
+      TextFormField(
+        controller: ctrl,
+        maxLines: maxLines,
+        keyboardType: keyboard,
+        inputFormatters: inputFormatters,
+        textCapitalization:
+            maxLines > 1
                 ? TextCapitalization.sentences
                 : TextCapitalization.none,
-            decoration: _dec(hint),
-            validator: required ? _wajib : null,
-          ),
-        ],
-      );
+        decoration: _dec(hint),
+        validator: required ? _wajib : null,
+      ),
+    ],
+  );
 
   InputDecoration _dec(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(
-            color: AppConstants.textSecondary, fontSize: 13),
-        filled: true,
-        fillColor: const Color(0xFFF4F6F8),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
-          borderSide:
-              const BorderSide(color: AppConstants.greenMain, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
-          borderSide:
-              const BorderSide(color: AppConstants.errorRed, width: 1),
-        ),
-      );
+    hintText: hint,
+    hintStyle: const TextStyle(color: AppConstants.textSecondary, fontSize: 13),
+    filled: true,
+    fillColor: const Color(0xFFF4F6F8),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
+      borderSide: BorderSide.none,
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
+      borderSide: const BorderSide(color: AppConstants.greenMain, width: 1.5),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
+      borderSide: const BorderSide(color: AppConstants.errorRed, width: 1),
+    ),
+  );
 
   String? _wajib(String? v) =>
       v == null || v.trim().isEmpty ? 'Kolom ini wajib diisi' : null;

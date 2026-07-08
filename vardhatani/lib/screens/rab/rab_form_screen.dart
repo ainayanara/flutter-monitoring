@@ -57,10 +57,8 @@ class _RabFormScreenState extends State<RabFormScreen> {
     setState(() => _total = (v * h).toDouble());
   }
 
-  String _formatRupiah(num v) => 'Rp ${v.toStringAsFixed(0).replaceAllMapped(
-        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-        (m) => '${m[1]}.',
-      )}';
+  String _formatRupiah(num v) =>
+      'Rp ${v.toStringAsFixed(0).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')}';
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -84,7 +82,9 @@ class _RabFormScreenState extends State<RabFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEdit ? '✅ Item RAB diperbarui' : '✅ Item RAB tersimpan'),
+            content: Text(
+              _isEdit ? '✅ Item RAB diperbarui' : '✅ Item RAB tersimpan',
+            ),
             backgroundColor: AppConstants.successGreen,
           ),
         );
@@ -104,31 +104,32 @@ class _RabFormScreenState extends State<RabFormScreen> {
   }
 
   InputDecoration _dec(String hint, {String? helper}) => InputDecoration(
-        hintText: hint,
-        helperText: helper,
-        helperMaxLines: 2,
-        filled: true,
-        fillColor: const Color(0xFFF4F6F8),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
-          borderSide: const BorderSide(color: AppConstants.greenMain, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
-          borderSide: const BorderSide(color: AppConstants.errorRed, width: 1.5),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
-          borderSide: const BorderSide(color: AppConstants.errorRed, width: 1.5),
-        ),
-      );
+    hintText: hint,
+    helperText: helper,
+    helperMaxLines: 2,
+    filled: true,
+    fillColor: const Color(0xFFF4F6F8),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
+      borderSide: BorderSide.none,
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
+      borderSide: const BorderSide(color: AppConstants.greenMain, width: 1.5),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
+      borderSide: const BorderSide(color: AppConstants.errorRed, width: 1.5),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
+      borderSide: const BorderSide(color: AppConstants.errorRed, width: 1.5),
+    ),
+  );
 
-  String? _wajib(String? v) => (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null;
+  String? _wajib(String? v) =>
+      (v == null || v.trim().isEmpty) ? 'Wajib diisi' : null;
   String? _wajibAngka(String? v) {
     if (v == null || v.trim().isEmpty) return 'Wajib diisi';
     if (num.tryParse(v) == null) return 'Harus berupa angka';
@@ -157,7 +158,11 @@ class _RabFormScreenState extends State<RabFormScreen> {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.info_outline, color: AppConstants.menuRabIcon, size: 18),
+                  Icon(
+                    Icons.info_outline,
+                    color: AppConstants.menuRabIcon,
+                    size: 18,
+                  ),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
@@ -170,24 +175,33 @@ class _RabFormScreenState extends State<RabFormScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Jenis Biaya',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const Text(
+              'Jenis Biaya',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               value: _jenisBiaya,
               items: const [
                 DropdownMenuItem(value: 'tetap', child: Text('Tetap')),
-                DropdownMenuItem(value: 'tidak_tetap', child: Text('Tidak Tetap')),
+                DropdownMenuItem(
+                  value: 'tidak_tetap',
+                  child: Text('Tidak Tetap'),
+                ),
               ],
               onChanged: (v) => setState(() => _jenisBiaya = v ?? 'tetap'),
               decoration: _dec(
                 'Pilih jenis biaya',
-                helper: 'Tetap: tidak berubah walau jumlah produksi berubah (mis. sewa lahan). '
+                helper:
+                    'Tetap: tidak berubah walau jumlah produksi berubah (mis. sewa lahan). '
                     'Tidak Tetap: mengikuti jumlah produksi (mis. pupuk, bibit).',
               ),
             ),
             const SizedBox(height: 14),
-            const Text('Nama Item', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const Text(
+              'Nama Item',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 6),
             TextFormField(
               controller: _namaCtrl,
@@ -195,7 +209,10 @@ class _RabFormScreenState extends State<RabFormScreen> {
               validator: _wajib,
             ),
             const SizedBox(height: 14),
-            const Text('Satuan', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const Text(
+              'Satuan',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 6),
             TextFormField(
               controller: _satuanCtrl,
@@ -203,22 +220,31 @@ class _RabFormScreenState extends State<RabFormScreen> {
               validator: _wajib,
             ),
             const SizedBox(height: 14),
-            const Text('Volume', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const Text(
+              'Volume',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 6),
             TextFormField(
               controller: _volumeCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: _dec('cth: 5'),
               onChanged: (_) => _computeTotal(),
               validator: _wajibAngka,
             ),
             const SizedBox(height: 14),
-            const Text('Harga per Satuan (Rp)',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            const Text(
+              'Harga per Satuan (Rp)',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 6),
             TextFormField(
               controller: _hargaCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: _dec('cth: 25000'),
               onChanged: (_) => _computeTotal(),
               validator: _wajibAngka,
@@ -233,11 +259,18 @@ class _RabFormScreenState extends State<RabFormScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Total Item Ini',
-                      style: TextStyle(color: Colors.white70, fontSize: 13)),
-                  Text(_formatRupiah(_total),
-                      style: const TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                  const Text(
+                    'Total Item Ini',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                  Text(
+                    _formatRupiah(_total),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -249,16 +282,25 @@ class _RabFormScreenState extends State<RabFormScreen> {
                   backgroundColor: AppConstants.greenMain,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24)),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
                 onPressed: _saving ? null : _save,
-                child: _saving
-                    ? const SizedBox(
-                        width: 18, height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(_isEdit ? 'Simpan Perubahan' : 'Simpan',
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                child:
+                    _saving
+                        ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                        : Text(
+                          _isEdit ? 'Simpan Perubahan' : 'Simpan',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
               ),
             ),
           ],

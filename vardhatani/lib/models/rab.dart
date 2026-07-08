@@ -1,3 +1,5 @@
+import '../utils/json_parser.dart';
+
 class RabModel {
   final int id;
   final int idProposal;
@@ -19,31 +21,38 @@ class RabModel {
     required this.total,
   });
 
-  static num _num(dynamic v) {
-    if (v == null) return 0;
-    if (v is num) return v;
-    return num.tryParse(v.toString()) ?? 0;
+  factory RabModel.fromJson(Map<String, dynamic> json) {
+    // Gunakan toDouble untuk volume jika ingin seragam,
+    // atau biarkan num jika volume bisa int/double via fungsi parser lokal jika dibutuhkan.
+    // Di sini kita langsung gunakan helper global yang kamu miliki.
+    final volumeValue = json['volume'];
+    final parsedVolume =
+        volumeValue is num
+            ? volumeValue
+            : (num.tryParse(volumeValue?.toString() ?? '') ?? 0);
+
+    return RabModel(
+      id: toInt(json['id']),
+      idProposal: toInt(json['id_proposal']),
+      jenisBiaya: json['jenis_biaya']?.toString() ?? 'tetap',
+      namaItem: json['nama_item']?.toString() ?? '',
+      satuan: json['satuan']?.toString() ?? '',
+      volume: parsedVolume,
+      harga: toDouble(json['harga']),
+      total: toDouble(json['total']),
+    );
   }
 
-  factory RabModel.fromJson(Map<String, dynamic> json) => RabModel(
-        id: _num(json['id']).toInt(),
-        idProposal: _num(json['id_proposal']).toInt(),
-        jenisBiaya: json['jenis_biaya']?.toString() ?? 'tetap',
-        namaItem: json['nama_item']?.toString() ?? '',
-        satuan: json['satuan']?.toString() ?? '',
-        volume: _num(json['volume']),
-        harga: _num(json['harga']).toDouble(),
-        total: _num(json['total']).toDouble(),
-      );
-
   Map<String, dynamic> toJson() => {
-        'id_proposal': idProposal,
-        'jenis_biaya': jenisBiaya,
-        'nama_item': namaItem,
-        'satuan': satuan,
-        'volume': volume,
-        'harga': harga,
-      };
+    'id': id, // Ditambahkan agar data object lengkap saat di-serialize
+    'id_proposal': idProposal,
+    'jenis_biaya': jenisBiaya,
+    'nama_item': namaItem,
+    'satuan': satuan,
+    'volume': volume,
+    'harga': harga,
+    'total': total, // Ditambahkan total agar simetris dengan dariJson
+  };
 
   String get jenisBiayaLabel =>
       jenisBiaya == 'tetap' ? 'Biaya Tetap' : 'Biaya Tidak Tetap';

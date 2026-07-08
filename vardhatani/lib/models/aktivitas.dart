@@ -27,9 +27,17 @@ class AktivitasModel {
     this.fotoUrl,
   });
 
+  static int _parseInt(dynamic value, [int defaultValue = 0]) {
+    if (value == null) return defaultValue;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? defaultValue;
+    return defaultValue;
+  }
+
   factory AktivitasModel.fromJson(Map<String, dynamic> json) {
     return AktivitasModel(
-      id: json['id'] ?? 0,
+      id: _parseInt(json['id']),
       idKelompok: json['id_kelompok'] ?? 0,
       namaKelompok: json['nama_kelompok'] ?? '',
       namaKomoditas: json['nama_komoditas'] ?? '',
@@ -45,11 +53,11 @@ class AktivitasModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'id_kelompok': idKelompok,
-        'kegiatan': kegiatan,
-        'lahan': lahan,
-        'tanggal': tanggal,
-        'catatan': catatan,
-        'dokumentasi': dokumentasi,
-      };
+    'id_kelompok': idKelompok,
+    'kegiatan': kegiatan,
+    'lahan': lahan,
+    'tanggal': tanggal,
+    'catatan': catatan,
+    'dokumentasi': dokumentasi,
+  };
 }

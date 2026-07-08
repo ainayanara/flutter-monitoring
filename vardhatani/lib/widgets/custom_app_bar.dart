@@ -35,7 +35,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
 
   Future<void> _loadUsername() async {
     final prefs = await SharedPreferences.getInstance();
-    final nama = prefs.getString(AppConstants.keyNama) ?? '';
+    final nama = prefs.getString(AppConstants.keyNamaDepan) ?? '';
     final username = prefs.getString(AppConstants.keyUsername) ?? 'user';
     setState(() {
       _username = nama.isNotEmpty ? nama : username;
@@ -52,8 +52,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white, size: 20),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+            size: 20,
+          ),
           onPressed: widget.onBack ?? () => Navigator.pop(context),
         ),
         title: Text(
@@ -96,10 +99,15 @@ class _CustomAppBarState extends State<CustomAppBar> {
               color: AppConstants.greenPale.withOpacity(0.3),
               shape: BoxShape.circle,
               border: Border.all(
-                  color: AppConstants.greenMain.withOpacity(0.3), width: 1.5),
+                color: AppConstants.greenMain.withOpacity(0.3),
+                width: 1.5,
+              ),
             ),
-            child: const Icon(Icons.person_rounded,
-                size: 20, color: AppConstants.greenMain),
+            child: const Icon(
+              Icons.person_rounded,
+              size: 20,
+              color: AppConstants.greenMain,
+            ),
           ),
           const SizedBox(width: 10),
           Text(
@@ -115,8 +123,11 @@ class _CustomAppBarState extends State<CustomAppBar> {
       actions: [
         ...(widget.actions ?? []),
         IconButton(
-          icon: const Icon(Icons.settings_outlined,
-              color: AppConstants.textPrimary, size: 22),
+          icon: const Icon(
+            Icons.settings_outlined,
+            color: AppConstants.textPrimary,
+            size: 22,
+          ),
           onPressed: () => Navigator.pushNamed(context, '/profil'),
         ),
       ],

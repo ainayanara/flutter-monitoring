@@ -4,7 +4,8 @@ import '../../utils/constants.dart';
 import '../../widgets/custom_app_bar.dart';
 
 class MentorAktivitasScreen extends StatefulWidget {
-  const MentorAktivitasScreen({super.key});
+  final bool showBack;
+  const MentorAktivitasScreen({super.key, required this.showBack});
 
   @override
   State<MentorAktivitasScreen> createState() => _MentorAktivitasScreenState();
@@ -52,25 +53,30 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
       final ringkasanRaw =
           dashboard['ringkasan'] as Map<String, dynamic>? ?? {};
 
-      final all = aktivitasRaw
-          .map((a) => Map<String, dynamic>.from(a as Map))
-          .toList();
+      final all =
+          aktivitasRaw.map((a) => Map<String, dynamic>.from(a as Map)).toList();
 
       setState(() {
         _all = all;
         _ringkasan = {
           // pending = belum diverifikasi (status_verifikasi null atau 'pending')
-          'pending': all
-              .where((i) =>
-                  i['status_verifikasi'] == 'pending' ||
-                  i['status_verifikasi'] == null)
-              .length,
+          'pending':
+              all
+                  .where(
+                    (i) =>
+                        i['status_verifikasi'] == 'pending' ||
+                        i['status_verifikasi'] == null,
+                  )
+                  .length,
           // selesai = sudah diverifikasi
-          'selesai': all
-              .where((i) =>
-                  i['status_verifikasi'] == 'disetujui' ||
-                  i['status_verifikasi'] == 'revisi')
-              .length,
+          'selesai':
+              all
+                  .where(
+                    (i) =>
+                        i['status_verifikasi'] == 'disetujui' ||
+                        i['status_verifikasi'] == 'revisi',
+                  )
+                  .length,
           // tambahan dari ringkasan dashboard
           'terlewat': ringkasanRaw['aktivitas_terlewat'] ?? 0,
         };
@@ -84,15 +90,19 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
   List<Map<String, dynamic>> get _filtered {
     if (_filterTab == 'pending') {
       return _all
-          .where((i) =>
-              i['status_verifikasi'] == 'pending' ||
-              i['status_verifikasi'] == null)
+          .where(
+            (i) =>
+                i['status_verifikasi'] == 'pending' ||
+                i['status_verifikasi'] == null,
+          )
           .toList();
     }
     return _all
-        .where((i) =>
-            i['status_verifikasi'] == 'disetujui' ||
-            i['status_verifikasi'] == 'revisi')
+        .where(
+          (i) =>
+              i['status_verifikasi'] == 'disetujui' ||
+              i['status_verifikasi'] == 'revisi',
+        )
         .toList();
   }
 
@@ -106,7 +116,7 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
       backgroundColor: AppConstants.bgLight,
       appBar: CustomAppBar(
         title: 'Aktivitas Siswa',
-        showBack: false,
+        showBack: widget.showBack,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: Colors.white),
@@ -114,35 +124,39 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
+      body:
+          _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null
               ? _buildError()
               : RefreshIndicator(
-                  onRefresh: _load,
-                  child: Column(
-                    children: [
-                      _buildHeaderBanner(),
-                      const SizedBox(height: 12),
-                      _buildFilterRow(),
-                      const SizedBox(height: 12),
-                      Expanded(child: _buildList()),
-                    ],
-                  ),
+                onRefresh: _load,
+                child: Column(
+                  children: [
+                    _buildHeaderBanner(),
+                    const SizedBox(height: 12),
+                    _buildFilterRow(),
+                    const SizedBox(height: 12),
+                    Expanded(child: _buildList()),
+                  ],
                 ),
+              ),
     );
   }
 
   // ── HEADER BANNER ──────────────────────────────────────────────────────────
   Widget _buildHeaderBanner() {
-    final pending  = _ringkasan['pending'] ?? 0;
-    final selesai  = _ringkasan['selesai'] ?? 0;
+    final pending = _ringkasan['pending'] ?? 0;
+    final selesai = _ringkasan['selesai'] ?? 0;
     final terlewat = _ringkasan['terlewat'] ?? 0;
 
     return Container(
       margin: const EdgeInsets.fromLTRB(
-          AppConstants.paddingPage, AppConstants.paddingPage,
-          AppConstants.paddingPage, 0),
+        AppConstants.paddingPage,
+        AppConstants.paddingPage,
+        AppConstants.paddingPage,
+        0,
+      ),
       padding: const EdgeInsets.all(AppConstants.paddingCard),
       decoration: BoxDecoration(
         color: AppConstants.greenMain,
@@ -151,11 +165,14 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Aktivitas Siswa',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15)),
+          const Text(
+            'Aktivitas Siswa',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 15,
+            ),
+          ),
           const SizedBox(height: 3),
           const Text(
             'Ketuk aktivitas untuk memverifikasi kegiatan budidaya siswa.',
@@ -167,7 +184,10 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
               _counterChip('$pending', 'Antrian', AppConstants.yellow),
               const SizedBox(width: 8),
               _counterChip(
-                  '$selesai', 'Diverifikasi', AppConstants.successGreen),
+                '$selesai',
+                'Diverifikasi',
+                AppConstants.successGreen,
+              ),
               const SizedBox(width: 8),
               _counterChip('$terlewat', 'Terlewat', AppConstants.red),
             ],
@@ -178,26 +198,31 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
   }
 
   Widget _counterChip(String count, String label, Color color) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(12),
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Text(
+            count,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 20,
+            ),
           ),
-          child: Column(
-            children: [
-              Text(count,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20)),
-              const SizedBox(height: 2),
-              Text(label,
-                  style: const TextStyle(color: Colors.white70, fontSize: 10)),
-            ],
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white70, fontSize: 10),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
   // ── FILTER ROW ─────────────────────────────────────────────────────────────
   Widget _buildFilterRow() {
@@ -205,8 +230,7 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
     const labels = ['Antrian Aktivitas', 'Aktivitas Selesai'];
 
     return Padding(
-      padding:
-          const EdgeInsets.symmetric(horizontal: AppConstants.paddingPage),
+      padding: const EdgeInsets.symmetric(horizontal: AppConstants.paddingPage),
       child: Row(
         children: List.generate(tabs.length, (i) {
           final active = _filterTab == tabs[i];
@@ -221,9 +245,10 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
                   color: active ? AppConstants.greenMain : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: active
-                        ? AppConstants.greenMain
-                        : AppConstants.borderColor,
+                    color:
+                        active
+                            ? AppConstants.greenMain
+                            : AppConstants.borderColor,
                   ),
                 ),
                 child: Text(
@@ -231,8 +256,7 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: active ? Colors.white : AppConstants.textSecondary,
-                    fontWeight:
-                        active ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: active ? FontWeight.bold : FontWeight.normal,
                     fontSize: 12,
                   ),
                 ),
@@ -265,8 +289,7 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
                   ? 'Tidak ada aktivitas yang perlu diverifikasi'
                   : 'Belum ada aktivitas yang selesai diverifikasi.',
               textAlign: TextAlign.center,
-              style:
-                  const TextStyle(color: AppConstants.textSecondary),
+              style: const TextStyle(color: AppConstants.textSecondary),
             ),
           ],
         ),
@@ -274,8 +297,7 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(
-          horizontal: AppConstants.paddingPage),
+      padding: const EdgeInsets.symmetric(horizontal: AppConstants.paddingPage),
       itemCount: items.length,
       itemBuilder: (_, i) => _buildAktivitasCard(items[i]),
     );
@@ -283,10 +305,11 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
 
   // ── CARD AKTIVITAS ────────────────────────────────────────────────────────
   Widget _buildAktivitasCard(Map<String, dynamic> item) {
-    final statusVerif =
-        item['status_verifikasi']?.toString() ?? 'pending';
+    final statusVerif = item['status_verifikasi']?.toString() ?? 'pending';
     final isPending =
-        statusVerif == 'pending' || statusVerif == 'null' || statusVerif.isEmpty;
+        statusVerif == 'pending' ||
+        statusVerif == 'null' ||
+        statusVerif.isEmpty;
 
     return GestureDetector(
       onTap: isPending ? () => _showVerifikasi(item) : null,
@@ -297,9 +320,10 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
           borderRadius: BorderRadius.circular(AppConstants.radiusCard),
           boxShadow: [
             BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 6,
-                offset: const Offset(0, 2)),
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
           ],
         ),
         child: Column(
@@ -307,11 +331,11 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
             Container(
               height: 4,
               decoration: BoxDecoration(
-                color: isPending
-                    ? AppConstants.yellow
-                    : AppConstants.successGreen,
+                color:
+                    isPending ? AppConstants.yellow : AppConstants.successGreen,
                 borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(AppConstants.radiusCard)),
+                  top: Radius.circular(AppConstants.radiusCard),
+                ),
               ),
             ),
             Padding(
@@ -326,16 +350,18 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
-                          color: isPending
-                              ? AppConstants.yellow.withOpacity(0.12)
-                              : AppConstants.successGreen.withOpacity(0.12),
+                          color:
+                              isPending
+                                  ? AppConstants.yellow.withOpacity(0.12)
+                                  : AppConstants.successGreen.withOpacity(0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Icon(
                           Icons.assignment_outlined,
-                          color: isPending
-                              ? AppConstants.yellow
-                              : AppConstants.successGreen,
+                          color:
+                              isPending
+                                  ? AppConstants.yellow
+                                  : AppConstants.successGreen,
                           size: 22,
                         ),
                       ),
@@ -347,22 +373,25 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
                             Text(
                               item['nama_kegiatan']?.toString() ?? '-',
                               style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
                             ),
                             const SizedBox(height: 2),
                             if (item['nama_tahapan'] != null)
                               Text(
                                 item['nama_tahapan'].toString(),
                                 style: const TextStyle(
-                                    color: AppConstants.textSecondary,
-                                    fontSize: 12),
+                                  color: AppConstants.textSecondary,
+                                  fontSize: 12,
+                                ),
                               ),
                             Text(
                               'Tanggal: ${item['tanggal'] ?? '-'}',
                               style: const TextStyle(
-                                  color: AppConstants.textSecondary,
-                                  fontSize: 11),
+                                color: AppConstants.textSecondary,
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -383,8 +412,9 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
                       child: Text(
                         item['catatan'].toString(),
                         style: const TextStyle(
-                            fontSize: 12,
-                            color: AppConstants.textSecondary),
+                          fontSize: 12,
+                          color: AppConstants.textSecondary,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -399,17 +429,19 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppConstants.greenMain,
                           foregroundColor: Colors.white,
-                          padding:
-                              const EdgeInsets.symmetric(vertical: 10),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10)),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         icon: const Icon(
-                            Icons.verified_user_outlined,
-                            size: 16),
-                        label: const Text('Verifikasi Sekarang',
-                            style:
-                                TextStyle(fontWeight: FontWeight.bold)),
+                          Icons.verified_user_outlined,
+                          size: 16,
+                        ),
+                        label: const Text(
+                          'Verifikasi Sekarang',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                   ],
@@ -434,182 +466,207 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, setModal) {
-        return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius:
-                BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 12,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
+      builder:
+          (ctx) => StatefulBuilder(
+            builder: (ctx, setModal) {
+              return Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 ),
-              ),
-              const SizedBox(height: 16),
-              const Text('Verifikasi Aktivitas',
-                  style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF4F6F8),
-                  borderRadius: BorderRadius.circular(12),
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 12,
+                  bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
                 ),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item['nama_kegiatan']?.toString() ?? '-',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.bold, fontSize: 14),
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text('Tanggal: ${item['tanggal'] ?? '-'}'),
-                    if (item['catatan'] != null &&
-                        item['catatan'].toString().isNotEmpty)
-                      Text('Catatan siswa: ${item['catatan']}'),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Verifikasi Aktivitas',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF4F6F8),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item['nama_kegiatan']?.toString() ?? '-',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text('Tanggal: ${item['tanggal'] ?? '-'}'),
+                          if (item['catatan'] != null &&
+                              item['catatan'].toString().isNotEmpty)
+                            Text('Catatan siswa: ${item['catatan']}'),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _keputusanBtn(
+                            label: 'Setujui',
+                            icon: Icons.check_rounded,
+                            value: 'disetujui',
+                            selected: selected,
+                            color: AppConstants.successGreen,
+                            onTap: () => setModal(() => selected = 'disetujui'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _keputusanBtn(
+                            label: 'Minta Revisi',
+                            icon: Icons.edit_note_rounded,
+                            value: 'revisi',
+                            selected: selected,
+                            color: AppConstants.warningOrange,
+                            onTap: () => setModal(() => selected = 'revisi'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: catatanCtrl,
+                      maxLines: 3,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        hintText:
+                            selected == 'revisi'
+                                ? 'Tulis catatan revisi untuk siswa...'
+                                : 'Catatan tambahan (opsional)',
+                        filled: true,
+                        fillColor: const Color(0xFFF4F6F8),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: AppConstants.greenMain,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              selected == 'disetujui'
+                                  ? AppConstants.successGreen
+                                  : AppConstants.warningOrange,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.radiusBtn,
+                            ),
+                          ),
+                        ),
+                        onPressed:
+                            sending
+                                ? null
+                                : () async {
+                                  setModal(() => sending = true);
+                                  try {
+                                    await _api.verifikasiAktivitas(
+                                      item['id'] as int,
+                                      statusVerifikasi: selected,
+                                      catatanMentor:
+                                          catatanCtrl.text.trim().isEmpty
+                                              ? null
+                                              : catatanCtrl.text.trim(),
+                                    );
+                                    if (ctx.mounted) Navigator.pop(ctx);
+                                    await _load();
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            selected == 'disetujui'
+                                                ? '✓ Aktivitas disetujui'
+                                                : '⚠ Revisi dikirim ke siswa',
+                                          ),
+                                          backgroundColor:
+                                              AppConstants.successGreen,
+                                        ),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    setModal(() => sending = false);
+                                    if (ctx.mounted) {
+                                      ScaffoldMessenger.of(ctx).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Gagal: ${e.toString().replaceFirst("Exception: ", "")}',
+                                          ),
+                                          backgroundColor:
+                                              AppConstants.errorRed,
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                        child:
+                            sending
+                                ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                                : Text(
+                                  selected == 'disetujui'
+                                      ? 'Setujui Aktivitas'
+                                      : 'Kirim Permintaan Revisi',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                      ),
+                    ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _keputusanBtn(
-                      label: 'Setujui',
-                      icon: Icons.check_rounded,
-                      value: 'disetujui',
-                      selected: selected,
-                      color: AppConstants.successGreen,
-                      onTap: () =>
-                          setModal(() => selected = 'disetujui'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _keputusanBtn(
-                      label: 'Minta Revisi',
-                      icon: Icons.edit_note_rounded,
-                      value: 'revisi',
-                      selected: selected,
-                      color: AppConstants.warningOrange,
-                      onTap: () =>
-                          setModal(() => selected = 'revisi'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: catatanCtrl,
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  hintText: selected == 'revisi'
-                      ? 'Tulis catatan revisi untuk siswa...'
-                      : 'Catatan tambahan (opsional)',
-                  filled: true,
-                  fillColor: const Color(0xFFF4F6F8),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                        color: AppConstants.greenMain, width: 1.5),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: selected == 'disetujui'
-                        ? AppConstants.successGreen
-                        : AppConstants.warningOrange,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                            AppConstants.radiusBtn)),
-                  ),
-                  onPressed: sending
-                      ? null
-                      : () async {
-                          setModal(() => sending = true);
-                          try {
-                            await _api.verifikasiAktivitas(
-                              item['id'] as int,
-                              statusVerifikasi: selected,
-                              catatanMentor:
-                                  catatanCtrl.text.trim().isEmpty
-                                      ? null
-                                      : catatanCtrl.text.trim(),
-                            );
-                            if (ctx.mounted) Navigator.pop(ctx);
-                            await _load();
-                            if (mounted) {
-                              ScaffoldMessenger.of(context)
-                                  .showSnackBar(SnackBar(
-                                content: Text(selected == 'disetujui'
-                                    ? '✓ Aktivitas disetujui'
-                                    : '⚠ Revisi dikirim ke siswa'),
-                                backgroundColor:
-                                    AppConstants.successGreen,
-                              ));
-                            }
-                          } catch (e) {
-                            setModal(() => sending = false);
-                            if (ctx.mounted) {
-                              ScaffoldMessenger.of(ctx).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                      'Gagal: ${e.toString().replaceFirst("Exception: ", "")}'),
-                                  backgroundColor: AppConstants.errorRed,
-                                ),
-                              );
-                            }
-                          }
-                        },
-                  child: sending
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white))
-                      : Text(
-                          selected == 'disetujui'
-                              ? 'Setujui Aktivitas'
-                              : 'Kirim Permintaan Revisi',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 15),
-                        ),
-                ),
-              ),
-            ],
+              );
+            },
           ),
-        );
-      }),
     );
   }
 
@@ -635,11 +692,14 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
         color: color.withOpacity(0.12),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(label,
-          style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.bold,
-              fontSize: 11)),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontWeight: FontWeight.bold,
+          fontSize: 11,
+        ),
+      ),
     );
   }
 
@@ -659,23 +719,25 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
           color: active ? color : color.withOpacity(0.08),
-          borderRadius:
-              BorderRadius.circular(AppConstants.radiusBtn),
+          borderRadius: BorderRadius.circular(AppConstants.radiusBtn),
           border: Border.all(
-              color: active ? color : color.withOpacity(0.3),
-              width: 2),
+            color: active ? color : color.withOpacity(0.3),
+            width: 2,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon,
-                color: active ? Colors.white : color, size: 18),
+            Icon(icon, color: active ? Colors.white : color, size: 18),
             const SizedBox(width: 6),
-            Text(label,
-                style: TextStyle(
-                    color: active ? Colors.white : color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13)),
+            Text(
+              label,
+              style: TextStyle(
+                color: active ? Colors.white : color,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
           ],
         ),
       ),
@@ -683,25 +745,25 @@ class _MentorAktivitasScreenState extends State<MentorAktivitasScreen>
   }
 
   Widget _buildError() => Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline,
-                size: 56, color: AppConstants.errorRed),
-            const SizedBox(height: 12),
-            Text(_error!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                    color: AppConstants.textSecondary)),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _load,
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: AppConstants.greenMain),
-              child: const Text('Coba Lagi',
-                  style: TextStyle(color: Colors.white)),
-            ),
-          ],
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.error_outline, size: 56, color: AppConstants.errorRed),
+        const SizedBox(height: 12),
+        Text(
+          _error!,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppConstants.textSecondary),
         ),
-      );
+        const SizedBox(height: 16),
+        ElevatedButton(
+          onPressed: _load,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppConstants.greenMain,
+          ),
+          child: const Text('Coba Lagi', style: TextStyle(color: Colors.white)),
+        ),
+      ],
+    ),
+  );
 }
