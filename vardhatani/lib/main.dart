@@ -145,7 +145,7 @@ class VardhaTaniApp extends StatelessWidget {
         '/sop': (_) => const SopScreen(showBack: true),
 
         // ── Mentor ───────────────────────────────────────────────────────────
-        '/mentor/aktivitas': (_) => const MentorAktivitasScreen(showBack: true),
+        '/mentor/aktivitas': (_) => const MentorAktivitasScreen(),
         '/mentor/proposal': (_) => const MentorProposalScreen(),
         '/mentor/rab': (_) => const MentorRabScreen(),
         '/mentor/forum': (_) => const MentorForumScreen(),

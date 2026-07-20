@@ -4,6 +4,7 @@ import '../../services/api_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/bottom_nav_wrapper.dart';
+import '../../utils/image_helper.dart';
 
 class LahanDetailScreen extends StatefulWidget {
   final LahanModel lahan;

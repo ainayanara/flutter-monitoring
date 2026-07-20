@@ -220,13 +220,36 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  p.statusLabel,
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        p.statusLabel,
+                        style: TextStyle(
+                          color: color,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                    if (p.sudahDinilaiProposal)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'Nilai: ${p.nilaiProposal!.toStringAsFixed(0)}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 Text(
                   _statusDesc(p.status),
@@ -367,10 +390,44 @@ class _ProposalDetailScreenState extends State<ProposalDetailScreen> {
   // ── RAB ringkasan ─────────────────────────────────────────────────────────
 
   Widget _buildRab() {
+    final p = _proposal!;
     return _card(
       title: 'RAB — Rencana Anggaran Biaya',
       child: Column(
         children: [
+          if (p.sudahDinilaiRab) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: AppConstants.greenMain.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Nilai RAB dari mentor',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppConstants.greenMain,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    p.nilaiRab!.toStringAsFixed(0),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                      color: AppConstants.greenMain,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           ..._rabItems.map((item) {
             final i = item as Map<String, dynamic>;
             return Padding(

@@ -3,6 +3,7 @@ import '../../utils/constants.dart';
 import '../../services/api_service.dart';
 import '../../services/weather_service.dart';
 import '../../models/dashboard.dart';
+import '../../utils/image_helper.dart';
 
 class DashboardSiswaScreen extends StatefulWidget {
   const DashboardSiswaScreen({super.key});

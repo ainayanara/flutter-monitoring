@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../services/api_service.dart';
+import '../../utils/image_helper.dart';
 import '../../utils/constants.dart';
 import 'aktivitas_form_screen.dart';
 import 'aktivitas_update_screen.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/page_label.dart';
+import '../../utils/image_helper.dart';
 
 class AktivitasScreen extends StatefulWidget {
   final bool showBack;
@@ -61,6 +63,7 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
   List<dynamic> get _filteredItems {
     // Tab 'terjadwal' hanya menampilkan status 'terjadwal' (bukan hari_ini)
     // Tab 'mendatang' menampilkan status 'terjadwal' dan 'hari_ini' (aktivitas yang belum lewat)
+    // Tab 'selesai' menampilkan aktivitas yang sudah dikirim & (menunggu/​sudah) diverifikasi mentor
     if (_selectedFilter == 'mendatang') {
       return _allItems
           .where((i) => i['status'] == 'terjadwal' || i['status'] == 'hari_ini')
@@ -78,6 +81,8 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
         return const Color(0xFFEEB902);
       case 'mendatang':
         return const Color(0xFF1D4B91);
+      case 'selesai':
+        return AppConstants.greenMain;
       default:
         return AppConstants.greenMain;
     }
@@ -91,6 +96,8 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
         return 'Terjadwal';
       case 'mendatang':
         return 'Mendatang';
+      case 'selesai':
+        return 'Selesai';
       default:
         return cat;
     }
@@ -203,23 +210,24 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
     );
   }
 
-  // ── 3 card filter: Terlewat / Terjadwal / Mendatang ─────────────────────────
+  // ── 4 card filter: Terlewat / Terjadwal / Mendatang / Selesai ───────────────
   Widget _buildFilterCards() {
-    final cats = ['terlewat', 'terjadwal', 'mendatang'];
-    return Row(
-      children:
-          cats.asMap().entries.map((e) {
-            final i = e.key;
-            final cat = e.value;
-            return Expanded(
-              child: Row(
+    final cats = ['terlewat', 'terjadwal', 'mendatang', 'selesai'];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children:
+            cats.asMap().entries.map((e) {
+              final i = e.key;
+              final cat = e.value;
+              return Row(
                 children: [
                   if (i > 0) const SizedBox(width: 8),
-                  Expanded(child: _buildFilterCard(cat)),
+                  SizedBox(width: 130, child: _buildFilterCard(cat)),
                 ],
-              ),
-            );
-          }).toList(),
+              );
+            }).toList(),
+      ),
     );
   }
 
@@ -380,13 +388,31 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
               color: Colors.black12,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Center(
-              child: Icon(
-                Icons.image_outlined,
-                size: 40,
-                color: Colors.white38,
-              ),
-            ),
+            child: Builder(builder: (ctx) {
+              final fotoUrl = ImageHelper.resolveUrl(item['dokumentasi']?.toString());
+              if (fotoUrl != null) {
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: ImageHelper.networkImage(
+                    url: fotoUrl,
+                    height: 120,
+                    fit: BoxFit.cover,
+                  ),
+                );
+              }
+              return const Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.add_photo_alternate_outlined,
+                        size: 32, color: Colors.white38),
+                    SizedBox(height: 4),
+                    Text('Belum ada foto dokumentasi',
+                        style: TextStyle(color: Colors.white38, fontSize: 11)),
+                  ],
+                ),
+              );
+            }),
           ),
           Padding(
             padding: const EdgeInsets.all(14),
@@ -424,6 +450,8 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
     final namaKegiatan = item['nama_kegiatan'] ?? item['jenis_kegiatan'] ?? '-';
     final tanggal = item['tanggal'] ?? '-';
     final status = item['status'] ?? '';
+    final statusVerifikasi = item['status_verifikasi']?.toString();
+    final nilai = item['nilai'];
 
     return GestureDetector(
       onTap: () async {
@@ -441,42 +469,148 @@ class _AktivitasScreenState extends State<AktivitasScreen> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppConstants.borderColor),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 10,
-              height: 10,
-              margin: const EdgeInsets.only(right: 10),
-              decoration: BoxDecoration(
-                color: _colorFor(_selectedFilter),
-                shape: BoxShape.circle,
-              ),
+            Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  margin: const EdgeInsets.only(right: 10),
+                  decoration: BoxDecoration(
+                    color: _colorFor(_selectedFilter),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    namaKegiatan,
+                    style: const TextStyle(
+                      color: AppConstants.textPrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Text(
+                  status == 'hari_ini' ? 'Hari Ini' : tanggal,
+                  style: const TextStyle(
+                    color: AppConstants.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 16,
+                  color: AppConstants.textSecondary,
+                ),
+              ],
             ),
-            Expanded(
-              child: Text(
-                namaKegiatan,
-                style: const TextStyle(
-                  color: AppConstants.textPrimary,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+            if (status == 'selesai' && statusVerifikasi != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _verifikasiBadge(statusVerifikasi),
+                  if (nilai != null) ...[
+                    const SizedBox(width: 6),
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppConstants.greenMain.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Nilai ${num.tryParse(nilai.toString())?.toStringAsFixed(0) ?? nilai}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppConstants.greenMain,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+
+            // ✅ FIX FOTO: tampilkan foto dokumentasi aktivitas
+            if (item['dokumentasi'] != null &&
+                item['dokumentasi'].toString().isNotEmpty) ...[
+              const SizedBox(height: 8),
+              ImageHelper.networkImage(
+                url: item['dokumentasi'].toString(),
+                height: 120,
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ],
+
+            // ✅ Catatan mentor - tampil ke siswa jika sudah diverifikasi
+            if (item['catatan_mentor'] != null &&
+                item['catatan_mentor'].toString().isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: item['status_verifikasi'] == 'disetujui'
+                      ? const Color(0xFFE8F5E9)
+                      : const Color(0xFFFFF3E0),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: item['status_verifikasi'] == 'disetujui'
+                        ? AppConstants.successGreen.withOpacity(0.3)
+                        : AppConstants.warningOrange.withOpacity(0.3),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.comment_outlined, size: 13, color: Colors.grey),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        'Catatan mentor: ${item['catatan_mentor']}',
+                        style: const TextStyle(
+                            fontSize: 11, color: AppConstants.textPrimary),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            Text(
-              status == 'hari_ini' ? 'Hari Ini' : tanggal,
-              style: const TextStyle(
-                color: AppConstants.textSecondary,
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(width: 4),
-            const Icon(
-              Icons.chevron_right,
-              size: 16,
-              color: AppConstants.textSecondary,
-            ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _verifikasiBadge(String status) {
+    Color color;
+    String label;
+    switch (status) {
+      case 'disetujui':
+        color = AppConstants.greenMain;
+        label = '✓ Disetujui mentor';
+        break;
+      case 'revisi':
+        color = const Color(0xFFEEB902);
+        label = '⚠ Perlu revisi';
+        break;
+      default:
+        color = AppConstants.textSecondary;
+        label = 'Menunggu verifikasi';
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w700),
       ),
     );
   }

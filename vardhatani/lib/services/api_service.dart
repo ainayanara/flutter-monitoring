@@ -372,7 +372,8 @@ class ApiService {
       headers: headers,
       body: jsonEncode({
         'status_verifikasi': statusVerifikasi,
-        if (catatanMentor != null) 'catatan_mentor': catatanMentor,
+        if (catatanMentor != null && catatanMentor.isNotEmpty)
+          'catatan_mentor': catatanMentor,
       }),
     );
     return _handleResponse(response);
@@ -804,6 +805,7 @@ class ApiService {
     int id,
     String status, [
     String? catatan,
+    double? nilai,
   ]) async {
     final headers = await _getHeaders();
     final response = await http.post(
@@ -812,6 +814,7 @@ class ApiService {
       body: jsonEncode({
         'status': status,
         if (catatan != null && catatan.isNotEmpty) 'catatan_mentor': catatan,
+        if (nilai != null) 'nilai_proposal': nilai,
       }),
     );
     return _handleResponse(response);
@@ -821,6 +824,7 @@ class ApiService {
     int id, {
     required String statusRab,
     String? catatanRabMentor,
+    double? nilaiRab,
   }) async {
     final headers = await _getHeaders();
     final response = await http.post(
@@ -830,6 +834,7 @@ class ApiService {
         'status_rab': statusRab,
         if (catatanRabMentor != null && catatanRabMentor.isNotEmpty)
           'catatan_rab_mentor': catatanRabMentor,
+        if (nilaiRab != null) 'nilai_rab': nilaiRab,
       }),
     );
     return _handleResponse(response);

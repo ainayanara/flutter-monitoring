@@ -28,6 +28,8 @@ class _RabListScreenState extends State<RabListScreen> {
   List<RabModel> _rabItems = [];
   Map<String, dynamic>? _kalkulasi;
   String? _statusRab;
+  double? _nilaiRab;
+  String? _catatanRabMentor;
 
   bool _loadingProposals = false;
   bool _loadingRab = false;
@@ -83,6 +85,11 @@ class _RabListScreenState extends State<RabListScreen> {
         _rabItems = list;
         _kalkulasi = res['kalkulasi'] as Map<String, dynamic>?;
         _statusRab = res['status_rab']?.toString();
+        _nilaiRab =
+            res['nilai_rab'] != null
+                ? double.tryParse(res['nilai_rab'].toString())
+                : null;
+        _catatanRabMentor = res['catatan_rab_mentor']?.toString();
       });
     } catch (e) {
       setState(() => _error = '$e');
@@ -272,10 +279,54 @@ class _RabListScreenState extends State<RabListScreen> {
                                       fontSize: 15,
                                     ),
                                   ),
-                                  if (_statusRab != null)
-                                    _statusBadge(_statusRab!),
+                                  Row(
+                                    children: [
+                                      if (_nilaiRab != null) ...[
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: AppConstants.greenMain
+                                                .withOpacity(0.12),
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          child: Text(
+                                            'Nilai ${_nilaiRab!.toStringAsFixed(0)}',
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: AppConstants.greenMain,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                      ],
+                                      if (_statusRab != null)
+                                        _statusBadge(_statusRab!),
+                                    ],
+                                  ),
                                 ],
                               ),
+                              if (_catatanRabMentor != null &&
+                                  _catatanRabMentor!.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF4F6F8),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    'Catatan mentor: $_catatanRabMentor',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppConstants.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: 10),
                               if (_rabItems.isEmpty)
                                 _buildEmpty()

@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../utils/image_helper.dart';
 import '../../services/api_service.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_app_bar.dart';
 import '../../widgets/bottom_nav_wrapper.dart';
+import '../../utils/image_helper.dart';
 
 class AktivitasUpdateScreen extends StatefulWidget {
   final Map<String, dynamic> item;
@@ -44,6 +46,22 @@ class _AktivitasUpdateScreenState extends State<AktivitasUpdateScreen> {
 
 
   String? get _fotoLama => widget.item['dokumentasi'] as String?;
+
+  String? get _statusVerifikasi =>
+    widget.item['status_verifikasi']?.toString();
+
+  String? get _catatanMentor =>
+      widget.item['catatan_mentor']?.toString();
+
+  double? get _nilai {
+    final n = widget.item['nilai'];
+    if (n == null) return null;
+    return double.tryParse(n.toString());
+  }
+
+  bool get _sudahDireview =>
+      _statusVerifikasi == 'disetujui' ||
+      _statusVerifikasi == 'revisi';
 
   // ── Pilih foto ───────────────────────────────────────────────────────────────
   Future<void> _pilihFoto() async {
@@ -147,7 +165,12 @@ class _AktivitasUpdateScreenState extends State<AktivitasUpdateScreen> {
               style: TextStyle(color: AppConstants.textSecondary, fontSize: 14),
             ),
             const SizedBox(height: 20),
-
+            if (_sudahDireview) ...[
+              _buildReviewCard(),
+              const SizedBox(height: 20),
+            ],
+            
+            
             // ── Card hijau (sama persis dengan form tambah) ──────────────────
             Container(
               padding: const EdgeInsets.all(20),
@@ -224,6 +247,104 @@ class _AktivitasUpdateScreenState extends State<AktivitasUpdateScreen> {
       bottomNavigationBar: BottomNavWrapper(currentIndex: 1),
     );
   }
+    Widget _buildReviewCard() {
+      Color color;
+
+      switch (_statusVerifikasi) {
+        case 'disetujui':
+          color = Colors.green;
+          break;
+        case 'revisi':
+          color = Colors.orange;
+          break;
+        default:
+          color = Colors.grey;
+      }
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: color.withOpacity(.08),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: color.withOpacity(.4),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+
+            Row(
+              children: [
+                Icon(Icons.verified,color: color),
+                const SizedBox(width:8),
+
+                Text(
+                  _statusVerifikasi == 'disetujui'
+                      ? "Aktivitas Disetujui"
+                      : "Perlu Revisi",
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+
+            if (_nilai != null) ...[
+              const SizedBox(height:16),
+
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal:14,
+                  vertical:10,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+
+                    const Icon(
+                      Icons.star,
+                      color: Colors.amber,
+                    ),
+
+                    const SizedBox(width:10),
+
+                    Text(
+                      "Nilai : ${_nilai!.toStringAsFixed(0)}",
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            if ((_catatanMentor ?? '').isNotEmpty) ...[
+              const SizedBox(height:16),
+
+              const Text(
+                "Catatan Mentor",
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height:6),
+
+              Text(_catatanMentor!),
+            ],
+          ],
+        ),
+      );
+    }
 
   Widget _buildLabel(String text) {
     return Text(
@@ -293,12 +414,10 @@ class _AktivitasUpdateScreenState extends State<AktivitasUpdateScreen> {
                     borderRadius: BorderRadius.circular(10),
                     child: adaFotoBaru
                         ? Image.file(_fotoFile!, fit: BoxFit.cover)
-                        : Image.network(
-                            _fotoLama!,
+                        : ImageHelper.networkImage(
+                            url: _fotoLama,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Center(
-                              child: Icon(Icons.broken_image_outlined, color: Colors.grey),
-                            ),
+                            height: 180,
                           ),
                   ),
                   // Overlay "ganti foto"

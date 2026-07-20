@@ -34,7 +34,7 @@ class _MainScreenState extends State<MainScreen> {
   // ── SCREEN UNTUK MENTOR ──────────────────────────────────────────────────────
   // Index: 0=Aktivitas, 1=Proposal, 2=Home, 3=RAB, 4=SOP
   List<Widget> get _screensMentor => [
-    const MentorAktivitasScreen(showBack: false),
+    const MentorAktivitasScreen(),
     const MentorProposalScreen(),
     const DashboardMentorScreen(),
     const MentorRabScreen(),
